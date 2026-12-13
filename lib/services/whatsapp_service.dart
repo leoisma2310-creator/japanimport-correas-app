@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -47,13 +48,22 @@ class WhatsAppService {
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  static Future<void> sharePdf(Uint8List bytes, {required String filename, required String text}) async {
+  /// [anchor] es el botón que abrió la hoja de compartir. En iPad la hoja sale
+  /// como globo junto a ese botón; sin un punto de anclaje la app se cierra.
+  static Future<void> sharePdf(Uint8List bytes, {required String filename, required String text, required BuildContext anchor}) async {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile.fromData(bytes, mimeType: 'application/pdf', name: filename)],
         fileNameOverrides: [filename],
         text: text,
+        sharePositionOrigin: _originOf(anchor),
       ),
     );
+  }
+
+  static Rect? _originOf(BuildContext context) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
   }
 }

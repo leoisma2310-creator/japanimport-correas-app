@@ -40,7 +40,8 @@ class DoneScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  (delivery ? 'Entrega registrada' : (o.kind == OrderKind.reserva ? 'Reserva confirmada' : 'Pedido confirmado')).toUpperCase(),
+                  (delivery ? 'Entrega registrada' : (o.kind == OrderKind.reserva ? 'Reserva confirmada' : 'Pedido confirmado'))
+                      .toUpperCase(),
                   style: AppText.label(context, color: context.colors.green),
                 ),
                 const SizedBox(height: 4),
@@ -64,24 +65,25 @@ class DoneScreen extends StatelessWidget {
                   style: TextStyle(color: context.colors.muted, fontSize: 13),
                 ),
                 const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  onPressed: () => WhatsAppService.sharePdf(result.pdf, filename: filename, text: message),
-                  icon: const Icon(Icons.ios_share),
-                  label: const Text('Compartir el archivo PDF'),
+                Builder(
+                  builder: (button) => OutlinedButton.icon(
+                    onPressed: () => WhatsAppService.sharePdf(result.pdf, filename: filename, text: message, anchor: button),
+                    icon: const Icon(Icons.ios_share),
+                    label: const Text('Compartir el archivo PDF'),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => PdfPreviewScreen(bytes: result.pdf, filename: filename)),
+                    MaterialPageRoute(
+                      builder: (_) => PdfPreviewScreen(bytes: result.pdf, filename: filename),
+                    ),
                   ),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
                   label: const Text('Ver o imprimir el PDF'),
                 ),
                 const SizedBox(height: 28),
-                TextButton(
-                  onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                  child: const Text('Volver al inicio'),
-                ),
+                TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: const Text('Volver al inicio')),
               ],
             ),
           ),

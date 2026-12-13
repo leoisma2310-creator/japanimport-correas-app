@@ -88,6 +88,28 @@ desarrollo. Sin él, la app pide ambos datos en **Ajustes**. Plantilla:
 En VS Code: abre la carpeta, elige el dispositivo abajo a la derecha y pulsa F5
 (la configuración de `.vscode/launch.json` ya pasa `config/dev.json`).
 
+### Un solo código para iPhone y Android
+
+Todo `lib/` es el mismo código en ambas plataformas; Flutter adapta solo lo que
+cada sistema hace distinto (gesto de regresar, rebote al desplazar, flecha «<»).
+Cuidados propios de iPhone que ya están resueltos:
+
+- Los teclados numérico y de teléfono de iOS no tienen tecla para cerrarse:
+  tocar fuera del campo o desplazar la pantalla lo cierra.
+- En iPad la hoja de compartir sale junto al botón que la abrió (sin eso, la app se cierra).
+- En la entrega, el gesto de deslizar desde el borde está desactivado para no
+  perder la firma; la flecha de regresar pide confirmación si ya hay firma.
+- Los menús del sistema (compartir, imprimir) salen en español.
+
+Para ver el comportamiento de iPhone en el emulador de Android (solo depuración):
+
+```powershell
+flutter run --dart-define-from-file=config/dev.json --dart-define=SIMULATE_IOS=true
+```
+
+Con la navegación por gestos de Android, el deslizamiento desde el borde lo toma
+el sistema; para probar el de iPhone, cambia el emulador a botones de navegación.
+
 ## Compilar para tiendas
 
 ```powershell

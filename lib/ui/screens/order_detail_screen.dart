@@ -53,7 +53,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           content: const Text('El pedido quedará cancelado y ya no se podrá entregar desde la app.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Sí, cancelar', style: TextStyle(color: context.colors.error))),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('Sí, cancelar', style: TextStyle(color: context.colors.error)),
+            ),
           ],
         ),
       );
@@ -89,7 +92,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Future<void> _pdf(ReceiptKind kind, {required bool share}) async {
+  Future<void> _pdf(ReceiptKind kind, {required bool share, BuildContext? anchor}) async {
     final d = _detail!;
     final scope = AppScope.of(context);
     setState(() => _busy = true);
@@ -101,9 +104,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         final msg = kind == ReceiptKind.delivery
             ? WhatsAppService.deliveryMessage(d.order, scope.settings.value)
             : WhatsAppService.confirmMessage(d.order, scope.settings.value);
-        await WhatsAppService.sharePdf(bytes, filename: filename, text: msg);
+        await WhatsAppService.sharePdf(bytes, filename: filename, text: msg, anchor: anchor ?? context);
       } else {
-        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PdfPreviewScreen(bytes: bytes, filename: filename)));
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => PdfPreviewScreen(bytes: bytes, filename: filename),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) showError(context, e);
@@ -130,13 +137,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   if (s != d.order.status)
                     PopupMenuItem(
                       value: s,
-                      child: Text(s == OrderStatus.cancelado ? 'Cancelar pedido' : 'Marcar: ${s.label}',
-                          style: TextStyle(color: s == OrderStatus.cancelado ? context.colors.error : null)),
+                      child: Text(
+                        s == OrderStatus.cancelado ? 'Cancelar pedido' : 'Marcar: ${s.label}',
+                        style: TextStyle(color: s == OrderStatus.cancelado ? context.colors.error : null),
+                      ),
                     ),
               ],
             ),
         ],
-        bottom: _busy ? PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2, color: context.colors.green)) : null,
+        bottom: _busy
+            ? PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(minHeight: 2, color: context.colors.green),
+              )
+            : null,
       ),
       bottomNavigationBar: d != null && d.order.status.isOpen ? _deliverBar(d) : null,
       body: d == null
@@ -156,30 +170,29 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                     ),
             )
-          : RefreshIndicator(
-              color: context.colors.green,
-              onRefresh: _load,
-              child: _body(d),
-            ),
+          : RefreshIndicator(color: context.colors.green, onRefresh: _load, child: _body(d)),
     );
   }
 
   Widget _deliverBar(OrderDetail d) => SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          decoration: BoxDecoration(color: context.colors.paper, border: Border(top: BorderSide(color: context.colors.line))),
-          child: FilledButton.icon(
-            onPressed: _busy
-                ? null
-                : () async {
-                    final updated = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => DeliveryScreen(detail: d)));
-                    if (updated == true && mounted) _load();
-                  },
-            icon: const Icon(Icons.draw_outlined),
-            label: const Text('Registrar entrega con firma'),
-          ),
-        ),
-      );
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: context.colors.paper,
+        border: Border(top: BorderSide(color: context.colors.line)),
+      ),
+      child: FilledButton.icon(
+        onPressed: _busy
+            ? null
+            : () async {
+                final updated = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => DeliveryScreen(detail: d)));
+                if (updated == true && mounted) _load();
+              },
+        icon: const Icon(Icons.draw_outlined),
+        label: const Text('Registrar entrega con firma'),
+      ),
+    ),
+  );
 
   Widget _body(OrderDetail d) {
     final o = d.order;
@@ -224,34 +237,39 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         _tracker(o),
         const SizedBox(height: AppSpace.section),
         const SectionLabel('Reloj'),
-        SpecTable([
-          ('Marca', o.watchBrand),
-          ('Modelo', o.watchModel ?? '—'),
-          ('Referencia', o.watchReference ?? '—'),
-        ], monoKeys: const {'Referencia'}),
+        SpecTable(
+          [('Marca', o.watchBrand), ('Modelo', o.watchModel ?? '—'), ('Referencia', o.watchReference ?? '—')],
+          monoKeys: const {'Referencia'},
+        ),
         const SizedBox(height: 24),
         const SectionLabel('Correa'),
-        SpecTable([
-          ('Material', o.strapMaterial),
-          ('Ancho asas', '${Fmt.mm(o.lugWidthMm)} mm'),
-          if (o.buckleWidthMm != null) ('Ancho hebilla', '${Fmt.mm(o.buckleWidthMm!)} mm'),
-          if (o.strapLength != null) ('Largo', o.strapLength!),
-          if (o.strapColor != null) ('Color', o.strapColor!),
-          if (o.stitchingColor != null) ('Costura', o.stitchingColor!),
-          if (o.claspType != null) ('Cierre', o.claspType!),
-          if (o.hardwareFinish != null) ('Herrajes', o.hardwareFinish!),
-          ('Liberación rápida', o.quickRelease ? 'Sí' : 'No'),
-          ('Cantidad', '${o.quantity}'),
-          if (o.notes != null) ('Notas', o.notes!),
-        ], monoKeys: const {'Ancho asas', 'Ancho hebilla', 'Cantidad'}),
+        SpecTable(
+          [
+            ('Material', o.strapMaterial),
+            ('Ancho asas', '${Fmt.mm(o.lugWidthMm)} mm'),
+            if (o.buckleWidthMm != null) ('Ancho hebilla', '${Fmt.mm(o.buckleWidthMm!)} mm'),
+            if (o.strapLength != null) ('Largo', o.strapLength!),
+            if (o.strapColor != null) ('Color', o.strapColor!),
+            if (o.stitchingColor != null) ('Costura', o.stitchingColor!),
+            if (o.claspType != null) ('Cierre', o.claspType!),
+            if (o.hardwareFinish != null) ('Herrajes', o.hardwareFinish!),
+            ('Liberación rápida', o.quickRelease ? 'Sí' : 'No'),
+            ('Cantidad', '${o.quantity}'),
+            if (o.notes != null) ('Notas', o.notes!),
+          ],
+          monoKeys: const {'Ancho asas', 'Ancho hebilla', 'Cantidad'},
+        ),
         const SizedBox(height: 24),
         const SectionLabel('Importe'),
-        SpecTable([
-          ('Precio', Fmt.money(o.price, o.currency)),
-          ('Anticipo', Fmt.money(o.deposit, o.currency)),
-          ('Saldo', Fmt.money(o.balance, o.currency)),
-          ('Entrega estimada', Fmt.day(o.estimatedDate)),
-        ], monoKeys: const {'Precio', 'Anticipo', 'Saldo'}),
+        SpecTable(
+          [
+            ('Precio', Fmt.money(o.price, o.currency)),
+            ('Anticipo', Fmt.money(o.deposit, o.currency)),
+            ('Saldo', Fmt.money(o.balance, o.currency)),
+            ('Entrega estimada', Fmt.day(o.estimatedDate)),
+          ],
+          monoKeys: const {'Precio', 'Anticipo', 'Saldo'},
+        ),
         const SizedBox(height: 24),
         const SectionLabel('Firmas'),
         const SizedBox(height: 12),
@@ -285,11 +303,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         for (final e in d.events)
           Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.line))),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.colors.line)),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: 130, child: Text(Fmt.dateTime(e.createdAt), style: AppText.mono(context, size: 12, color: context.colors.muted))),
+                SizedBox(
+                  width: 130,
+                  child: Text(Fmt.dateTime(e.createdAt), style: AppText.mono(context, size: 12, color: context.colors.muted)),
+                ),
                 Expanded(child: Text('${e.event}${e.actor != null ? ' · ${e.actor}' : ''}', style: const TextStyle(fontSize: 14))),
               ],
             ),
@@ -303,10 +326,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   /// Siguiente estado manual del flujo (la entrega se registra con firma, aparte).
   OrderStatus? _nextStatus(OrderStatus s) => switch (s) {
-        OrderStatus.confirmado => OrderStatus.enProceso,
-        OrderStatus.enProceso => OrderStatus.listo,
-        _ => null,
-      };
+    OrderStatus.confirmado => OrderStatus.enProceso,
+    OrderStatus.enProceso => OrderStatus.listo,
+    _ => null,
+  };
 
   /// Avance del pedido: dónde está y cuál es el siguiente paso.
   Widget _tracker(StrapOrder o) {
@@ -355,8 +378,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             child: i < current || (i == current && o.status == OrderStatus.entregado)
                                 ? Icon(Icons.check, size: 14, color: context.colors.onGreen)
                                 : (i == current
-                                    ? Container(width: 8, height: 8, decoration: BoxDecoration(color: context.colors.onGreen, shape: BoxShape.circle))
-                                    : null),
+                                      ? Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(color: context.colors.onGreen, shape: BoxShape.circle),
+                                        )
+                                      : null),
                           ),
                           if (i < _flow.length - 1)
                             Expanded(child: Container(height: 2, color: i < current ? context.colors.green : context.colors.line)),
@@ -390,50 +417,80 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _sig(String title, String? url, String? name, DateTime? at, {String empty = 'Sin firma'}) => Container(
-        decoration: BoxDecoration(border: Border.all(color: context.colors.line), borderRadius: BorderRadius.circular(6), color: PaperColors.paper),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 96,
-              child: url == null
-                  ? Center(child: Text(empty, style: const TextStyle(color: PaperColors.hint, fontSize: 15)))
-                  : Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Semantics(
-                        image: true,
-                        label: 'Firma de ${name ?? title}',
-                        child: Image.network(url, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: PaperColors.hint)),
-                      ),
+    decoration: BoxDecoration(
+      border: Border.all(color: context.colors.line),
+      borderRadius: BorderRadius.circular(6),
+      color: PaperColors.paper,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 96,
+          child: url == null
+              ? Center(
+                  child: Text(empty, style: const TextStyle(color: PaperColors.hint, fontSize: 15)),
+                )
+              : Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Semantics(
+                    image: true,
+                    label: 'Firma de ${name ?? title}',
+                    child: Image.network(
+                      url,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: PaperColors.hint),
                     ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-              decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.line))),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title.toUpperCase(), style: AppText.label(context, size: 10)),
-                  Text(name ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(Fmt.dateTime(at), style: TextStyle(color: context.colors.muted, fontSize: 12)),
-                ],
-              ),
-            ),
-          ],
+                  ),
+                ),
         ),
-      );
+        Container(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            border: Border(top: BorderSide(color: context.colors.line)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title.toUpperCase(), style: AppText.label(context, size: 10)),
+              Text(
+                name ?? '—',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(Fmt.dateTime(at), style: TextStyle(color: context.colors.muted, fontSize: 12)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _pdfRow(String label, bool available, ReceiptKind kind) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.line))),
-        child: Row(
-          children: [
-            Icon(Icons.picture_as_pdf_outlined, color: context.colors.green),
-            const SizedBox(width: 10),
-            Expanded(child: Text(available ? 'Comprobante de ${label.toLowerCase()}' : 'Comprobante de ${label.toLowerCase()} (no generado)')),
-            IconButton(tooltip: 'Ver', onPressed: available && !_busy ? () => _pdf(kind, share: false) : null, icon: const Icon(Icons.visibility_outlined)),
-            IconButton(tooltip: 'Compartir', onPressed: available && !_busy ? () => _pdf(kind, share: true) : null, icon: const Icon(Icons.ios_share)),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.colors.line)),
+    ),
+    child: Row(
+      children: [
+        Icon(Icons.picture_as_pdf_outlined, color: context.colors.green),
+        const SizedBox(width: 10),
+        Expanded(child: Text(available ? 'Comprobante de ${label.toLowerCase()}' : 'Comprobante de ${label.toLowerCase()} (no generado)')),
+        IconButton(
+          tooltip: 'Ver',
+          onPressed: available && !_busy ? () => _pdf(kind, share: false) : null,
+          icon: const Icon(Icons.visibility_outlined),
         ),
-      );
+        Builder(
+          builder: (button) => IconButton(
+            tooltip: 'Compartir',
+            onPressed: available && !_busy ? () => _pdf(kind, share: true, anchor: button) : null,
+            icon: const Icon(Icons.ios_share),
+          ),
+        ),
+      ],
+    ),
+  );
 }

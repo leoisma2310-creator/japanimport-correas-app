@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -11,6 +12,11 @@ import 'ui/screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Vista previa del comportamiento de iPhone en un Android o emulador
+  // (solo depuración): flutter run --dart-define=SIMULATE_IOS=true
+  if (kDebugMode && const bool.fromEnvironment('SIMULATE_IOS')) {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  }
   await initializeDateFormatting('es_MX');
   // Barra de estado transparente; el AppBar elige íconos claros u oscuros según el modo.
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
@@ -39,6 +45,13 @@ class CorreasApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        // En iPhone los teclados numérico y de teléfono no traen tecla para
+        // cerrarse: tocar fuera de un campo lo cierra en ambas plataformas.
+        builder: (context, child) => GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: child,
+        ),
         home: const HomeScreen(),
       ),
     );

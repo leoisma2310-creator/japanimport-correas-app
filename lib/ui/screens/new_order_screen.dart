@@ -235,6 +235,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
               Expanded(
                 child: SingleChildScrollView(
                   controller: _scroll,
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
                   child: Center(
                     child: ConstrainedBox(
