@@ -122,10 +122,51 @@ Identificadores: iOS `com.japanimport.japanimportCorreas`, Android
 propio (`flutter_launcher_icons`) y firmar Android con tu keystore: hoy el APK
 de release usa la firma de depuración, válida para instalar a mano pero no para Play.
 
-## iOS con Codemagic (sin Mac) → TestFlight
+## iOS con Codemagic (sin Mac)
 
-`codemagic.yaml` ya define dos flujos: **iOS · TestFlight** y **Android · APK**.
-Ambos corren `flutter analyze` y las pruebas antes de compilar.
+`codemagic.yaml` define cuatro flujos; todos corren `flutter analyze` y las
+pruebas antes de compilar:
+
+| Flujo | Para qué | ¿Cuenta de Apple Developer? |
+|---|---|---|
+| **iOS · Simulador (Appetize)** | ver la app en un iPhone simulado en el navegador | no |
+| **iOS · Sin firmar (Sideloadly)** | instalarla en tu iPhone con un Apple ID gratis (7 días) | no |
+| **iOS · TestFlight** | uso diario en los iPhone de la tienda | sí, 99 USD/año |
+| **Android · APK** | instalar en Android | no |
+
+Los cuatro necesitan el grupo de variables **`backend`** en Codemagic (paso 4 de
+TestFlight, más abajo).
+
+### Ver la app en un iPhone simulado (Appetize)
+
+1. En Codemagic, *Start new build* → **iOS · Simulador (Appetize)**.
+2. Al terminar, descarga `JapanImport-Correas-simulador.zip` de *Artifacts*.
+3. Entra a **appetize.io**, crea una cuenta gratis → *Upload* → sube el `.zip`
+   (plataforma iOS). Abre la app y elige un modelo de iPhone.
+
+Appetize es un servicio externo y su enlace lo puede abrir quien lo tenga. Por
+eso este flujo **nunca incluye `API_KEY`**: usa `DEMO_API_KEY` si la defines
+(crea en el panel web, pestaña *Dispositivos*, una llave llamada «Appetize»
+para poder revocarla sola) o ninguna, y entonces la pegas en **Ajustes** al
+abrir la sesión.
+
+### Instalarla en tu iPhone sin cuenta de pago (Sideloadly)
+
+1. En Codemagic, *Start new build* → **iOS · Sin firmar (Sideloadly)**, y descarga
+   `JapanImport-Correas-sin-firmar.ipa`.
+2. En la PC instala **iTunes** (versión de apple.com, no la de Microsoft Store, si
+   Sideloadly no detecta el iPhone) y **Sideloadly** (sideloadly.io).
+3. Conecta el iPhone por cable, ábrelo y acepta «Confiar en esta computadora».
+4. En Sideloadly arrastra el `.ipa`, escribe tu Apple ID y pulsa *Start*. Tu
+   contraseña la escribes tú en Sideloadly; no la compartas con nadie más.
+5. En el iPhone: *Ajustes → General → VPN y gestión de dispositivos* → confía en
+   tu Apple ID. En iOS 16 o más nuevo, activa también *Ajustes → Privacidad y
+   seguridad → Modo de desarrollador* y reinicia.
+
+Con un Apple ID gratis la app deja de abrir a los **7 días** (repite el paso 4) y
+caben máximo 3 apps instaladas así. Sirve para probar, no para la tienda.
+
+### TestFlight (con Apple Developer)
 
 1. **Apple Developer Program** (99 USD/año) en developer.apple.com/programs.
 2. **App Store Connect** → Apps → **+** → Nueva app, con el identificador

@@ -1,13 +1,22 @@
 # Compilación en la nube con Codemagic (https://codemagic.io)
 #
+# Flujos:
+#   ios-testflight   iPhone vía TestFlight. Necesita Apple Developer (99 USD/año).
+#   ios-simulador    iPhone simulado para Appetize.io. Sin cuenta de Apple.
+#   ios-sin-firmar   .ipa para instalar con Sideloadly y un Apple ID gratis
+#                    (caduca a los 7 días). Sin cuenta de Apple Developer.
+#   android-apk      APK para instalar directo en Android.
+#
 # Antes de la primera compilación, en Codemagic:
-#   1. Teams → Integrations → Developer Portal: conecta una llave de API de
-#      App Store Connect con el nombre exacto «JapanImport ASC».
-#   2. App → Environment variables: crea el grupo «backend» con
+#   1. App → Environment variables: crea el grupo «backend» con
 #        API_BASE_URL  dirección del servidor Floot (https://…floot.app)
 #        API_KEY       llave del dispositivo (jik_…), marcada como «Secret».
-#      API_KEY puede quedar vacía: entonces cada teléfono pega su propia llave
+#        DEMO_API_KEY  opcional, «Secret»: llave solo para el simulador.
+#      Las llaves pueden quedar vacías: entonces cada teléfono pega la suya
 #      en Ajustes, que es lo recomendable si varios equipos usan la app.
+#   2. Solo para ios-testflight: Teams → Integrations → Developer Portal,
+#      conecta una llave de API de App Store Connect con el nombre exacto
+#      «JapanImport ASC».
 #
 # Ninguna llave vive en este archivo ni en el repositorio.
 # Los flujos se lanzan a mano con «Start new build» (así no se gastan minutos
@@ -61,6 +70,70 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+
+  ios-simulador:
+    name: iOS · Simulador (Appetize)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: *flutter_version
+      xcode: latest
+      cocoapods: default
+      groups:
+        - backend
+    scripts:
+      - name: Dependencias
+        script: flutter pub get
+      - name: Análisis y pruebas
+        script: |
+          flutter analyze
+          flutter test
+      - name: Compilar para el simulador
+        script: |
+          # El simulador solo acepta compilaciones de depuración. Este archivo se
+          # sube a un servicio externo, así que nunca lleva API_KEY: solo
+          # DEMO_API_KEY (una llave aparte, fácil de revocar) o ninguna.
+          flutter build ios --simulator --debug \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=API_KEY="${DEMO_API_KEY:-}"
+      - name: Empaquetar para Appetize
+        script: |
+          cd build/ios/iphonesimulator
+          zip -qr "$CM_BUILD_DIR/JapanImport-Correas-simulador.zip" Runner.app
+    artifacts:
+      - JapanImport-Correas-simulador.zip
+
+  ios-sin-firmar:
+    name: iOS · Sin firmar (Sideloadly)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: *flutter_version
+      xcode: latest
+      cocoapods: default
+      groups:
+        - backend
+    scripts:
+      - name: Dependencias
+        script: flutter pub get
+      - name: Análisis y pruebas
+        script: |
+          flutter analyze
+          flutter test
+      - name: Compilar sin firma
+        script: |
+          flutter build ios --release --no-codesign \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=API_KEY="$API_KEY"
+      - name: Empaquetar IPA
+        script: |
+          # Un .ipa es un zip con la app dentro de una carpeta «Payload».
+          rm -rf Payload && mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr JapanImport-Correas-sin-firmar.ipa Payload
+    artifacts:
+      - JapanImport-Correas-sin-firmar.ipa
 
   android-apk:
     name: Android · APK
