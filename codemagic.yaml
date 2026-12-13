@@ -1,0 +1,87 @@
+# Compilación en la nube con Codemagic (https://codemagic.io)
+#
+# Antes de la primera compilación, en Codemagic:
+#   1. Teams → Integrations → Developer Portal: conecta una llave de API de
+#      App Store Connect con el nombre exacto «JapanImport ASC».
+#   2. App → Environment variables: crea el grupo «backend» con
+#        API_BASE_URL  dirección del servidor Floot (https://…floot.app)
+#        API_KEY       llave del dispositivo (jik_…), marcada como «Secret».
+#      API_KEY puede quedar vacía: entonces cada teléfono pega su propia llave
+#      en Ajustes, que es lo recomendable si varios equipos usan la app.
+#
+# Ninguna llave vive en este archivo ni en el repositorio.
+# Los flujos se lanzan a mano con «Start new build» (así no se gastan minutos
+# en cada cambio). Para compilar en cada push a main, descomenta «triggering».
+
+definitions:
+  flutter_version: &flutter_version 3.50.3
+
+workflows:
+  ios-testflight:
+    name: iOS · TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: JapanImport ASC
+    environment:
+      flutter: *flutter_version
+      xcode: latest
+      cocoapods: default
+      groups:
+        - backend
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.japanimport.japanimportCorreas
+    # triggering:
+    #   events: [push]
+    #   branch_patterns:
+    #     - pattern: main
+    scripts:
+      - name: Dependencias
+        script: flutter pub get
+      - name: Análisis y pruebas
+        script: |
+          flutter analyze
+          flutter test
+      - name: Perfiles de firma
+        script: xcode-project use-profiles
+      - name: Compilar IPA
+        script: |
+          # BUILD_NUMBER lo incrementa Codemagic en cada compilación de este flujo;
+          # TestFlight exige un número distinto en cada subida.
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=API_KEY="$API_KEY"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-apk:
+    name: Android · APK
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      flutter: *flutter_version
+      groups:
+        - backend
+    scripts:
+      - name: Dependencias
+        script: flutter pub get
+      - name: Análisis y pruebas
+        script: |
+          flutter analyze
+          flutter test
+      - name: Compilar APK
+        script: |
+          flutter build apk --release \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=API_KEY="$API_KEY"
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk

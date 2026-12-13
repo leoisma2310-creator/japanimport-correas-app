@@ -1,0 +1,162 @@
+# JapanImport · Correas (app iOS / Android)
+
+App de mostrador para **reservar o pedir correas de reloj**: captura los datos del
+cliente, la marca del reloj y las especificaciones de la correa, recoge la **firma
+para confirmar** y, al entregar, la **firma de recibido**. Con cada firma genera un
+**PDF** y lo envía al **WhatsApp del cliente**. Todo queda guardado en la nube.
+
+```
+┌──────────────────────┐      HTTPS + llave      ┌───────────────────────────────┐
+│  App Flutter         │ ──────────────────────▶ │  Backend Floot (nube)          │
+│  (iPad / Android)    │   /_api/app/*           │  · Postgres: pedidos, historial│
+│  · formulario 4 pasos│                         │  · Almacenamiento privado:     │
+│  · firmas            │ ◀── URL prefirmada ───  │    firmas PNG y PDFs           │
+│  · PDF (pdf/printing)│ ─── PUT del archivo ──▶ │  · Enlace público del PDF       │
+│  · WhatsApp          │                         │    /_api/public/receipt?t=…    │
+└──────────────────────┘                         │  · Panel web interno + Excel   │
+                                                 └───────────────────────────────┘
+```
+
+## Dónde se guardan los datos (y por qué no en Excel)
+
+Los pedidos viven en **Postgres** (base de datos real, en Floot), y las firmas y PDFs
+en **almacenamiento privado**. Excel no sirve como base de datos: dos tablets
+escribiendo a la vez lo corrompen, no guarda archivos (firmas/PDF) y no tiene
+permisos. En su lugar, el **panel web exporta a Excel** cuando lo necesites
+(botón «Exportar a Excel»), con una fila por pedido y todas las columnas.
+
+* Panel web (solo tú y quien invites, con inicio de sesión Floot): pedidos, detalle con firmas,
+  PDFs, cambio de estado, Excel y llaves de dispositivos.
+* Cada tablet/teléfono usa su **propia llave** (`jik_…`); en el servidor solo se guarda
+  su hash. Si un equipo se pierde, se revoca en el panel.
+
+## Flujo en la tienda
+
+1. **Nueva correa** → Cliente (nombre, WhatsApp, correo, autorización) → Reloj (marca,
+   modelo, referencia) → Correa (material, ancho de asas y hebilla, largo, color, costura,
+   cierre, herrajes, liberación rápida, cantidad, notas) → Importe y **firma para confirmar**.
+2. La app guarda el pedido, sube la firma, genera el **PDF del pedido** (folio
+   `CR-26-00001`, tablas, condiciones, firma y QR) y lo sube.
+3. **Enviar por WhatsApp**: abre el chat del cliente con el mensaje y el enlace al PDF ya
+   escritos; el vendedor pulsa *Enviar*. También se puede **compartir el archivo PDF**.
+4. Estados: Confirmado → En proceso → Lista para entrega (ofrece avisar por WhatsApp).
+5. **Registrar entrega** → firma de recibido (y confirmación del saldo) → **PDF de entrega**
+   con las dos firmas → WhatsApp.
+
+### Sobre el envío automático por WhatsApp
+
+WhatsApp no deja que otra app adjunte un archivo a un número concreto. Por eso la app
+abre el chat ya escrito (un toque) o comparte el PDF. Para que salga **solo, sin tocar
+nada**, hace falta la **API de WhatsApp Business (Cloud API de Meta)**: cuenta de
+Meta Business verificada, un número dedicado y una plantilla aprobada. El backend ya
+tiene el enlace público del PDF, así que se puede añadir un endpoint que lo envíe.
+
+## Requisitos
+
+| Herramienta | Para qué | Estado en esta PC |
+|---|---|---|
+| Flutter SDK (stable) | compilar | instalado en `C:\Users\leois\dev\flutter` |
+| VS Code + extensiones **Flutter** y **Dart** | editar y depurar | VS Code instalado |
+| Android Studio (SDK, NDK 28.2 y emulador) o un Android por USB | APK / Play Store | instalado |
+| Codemagic (o una Mac con Xcode) | iOS / TestFlight | iOS no se compila en Windows: ver abajo |
+
+Si la compilación de Android pide el **NDK 28.2** y no lo descarga solo, instálalo con
+la herramienta nueva de Android (el `sdkmanager` clásico ya no lo instala):
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\android.exe" sdk install ndk/28.2.13676358
+```
+
+Añade Flutter al PATH (una vez, en PowerShell):
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$env:USERPROFILE\dev\flutter\bin", "User")
+```
+
+## Ejecutar
+
+```powershell
+flutter pub get
+flutter run --dart-define-from-file=config/dev.json
+```
+
+`config/dev.json` (no se sube a git) trae la dirección del servidor y la llave de
+desarrollo. Sin él, la app pide ambos datos en **Ajustes**. Plantilla:
+`config/dev.example.json`.
+
+En VS Code: abre la carpeta, elige el dispositivo abajo a la derecha y pulsa F5
+(la configuración de `.vscode/launch.json` ya pasa `config/dev.json`).
+
+## Compilar para tiendas
+
+```powershell
+flutter build appbundle --release      # Android → Google Play
+flutter build apk --release            # Android → instalar directo
+```
+
+Identificadores: iOS `com.japanimport.japanimportCorreas`, Android
+`com.japanimport.japanimport_correas`. Antes de subir a Google Play falta el ícono
+propio (`flutter_launcher_icons`) y firmar Android con tu keystore: hoy el APK
+de release usa la firma de depuración, válida para instalar a mano pero no para Play.
+
+## iOS con Codemagic (sin Mac) → TestFlight
+
+`codemagic.yaml` ya define dos flujos: **iOS · TestFlight** y **Android · APK**.
+Ambos corren `flutter analyze` y las pruebas antes de compilar.
+
+1. **Apple Developer Program** (99 USD/año) en developer.apple.com/programs.
+2. **App Store Connect** → Apps → **+** → Nueva app, con el identificador
+   `com.japanimport.japanimportCorreas`. Luego en Users and Access →
+   Integrations → **App Store Connect API**, crea una llave con rol *App Manager*
+   y descarga el archivo `.p8` (solo se descarga una vez). Anota *Issuer ID* y *Key ID*.
+3. **Sube el repositorio** a GitHub, GitLab o Bitbucket (privado).
+4. **Codemagic** (codemagic.io, entra con tu cuenta de GitHub):
+   - *Teams → Integrations → Developer Portal*: agrega la llave `.p8` con el nombre
+     exacto **`JapanImport ASC`**.
+   - *Add application* → elige el repositorio → tipo **Flutter App (via codemagic.yaml)**.
+   - *Environment variables*: crea el grupo **`backend`** con `API_BASE_URL`
+     (la dirección del servidor) y, opcional, `API_KEY` marcada como **Secret**.
+     Si la dejas vacía, cada iPhone pega su propia llave en **Ajustes** (recomendado:
+     así puedes revocar un teléfono sin afectar a los demás).
+   - *Start new build* → flujo **iOS · TestFlight**.
+5. **En el iPhone**: instala **TestFlight** de la App Store, acepta la invitación
+   (App Store Connect → TestFlight → testers internos) e instala la app.
+
+La primera subida tarda unos minutos más en aparecer en TestFlight mientras Apple
+la procesa. Cada compilación nueva llega como actualización.
+
+## Estructura
+
+```
+lib/
+  main.dart                 arranque, tema, idioma es-MX
+  app/theme.dart            paleta y tipografías (Archivo, Archivo Narrow, IBM Plex Mono)
+  app/settings.dart         ajustes (llave en almacén seguro)
+  app/app_scope.dart        acceso a ajustes y API
+  data/models.dart          pedido, estados, borrador, formatos MX
+  data/catalog.dart         opciones del formulario (marcas, materiales, medidas…)
+  data/api_client.dart      API en la nube + subida directa de archivos
+  services/pdf_service.dart comprobante PDF (carta)
+  services/order_flow.dart  pasos: guardar → firma → PDF → subir
+  services/whatsapp_service.dart  mensajes y apertura de WhatsApp
+  ui/screens/…              inicio, nueva correa, detalle, entrega, éxito, ajustes
+  ui/widgets/…              firma, tablas de ficha, estado, selector de opciones
+```
+
+## Backend (Floot)
+
+Proyecto «JapanImport · Pedidos de correas». Endpoints para la app:
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/_api/app/ping` | probar la llave |
+| GET | `/_api/app/orders/list?q=&status=` | lista + conteo por estado |
+| GET | `/_api/app/orders/get?id=` | detalle, historial y URLs firmadas |
+| POST | `/_api/app/orders/create` | crear (idempotente con `clientRequestId`) |
+| POST | `/_api/app/orders/status` | cambiar estado (no «entregado») |
+| POST | `/_api/app/files/upload-url` | URL prefirmada para firma/PDF |
+| POST | `/_api/app/files/attach` | registrar el archivo (la firma de recibido cierra el pedido) |
+| GET | `/_api/public/receipt?t=&doc=` | enlace del cliente al PDF |
+
+Todas las de `/app/` piden la cabecera `x-api-key`.
