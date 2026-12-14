@@ -43,12 +43,7 @@ class Catalog {
 
   static const lugWidths = <double>[12, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26];
 
-  static const lengths = [
-    'Corta (S)',
-    'Estándar (M)',
-    'Larga (L)',
-    'Extra larga (XL)',
-  ];
+  static const lengths = ['Corta (S)', 'Estándar (M)', 'Larga (L)', 'Extra larga (XL)'];
 
   static const colors = [
     'Negro',

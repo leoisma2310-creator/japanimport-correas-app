@@ -3,29 +3,63 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 
-/// Etiqueta de sección: versalitas con filete de tinta debajo.
-class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key, this.trailing, this.rule = true});
-  final String text;
-  final Widget? trailing;
-  final bool rule;
+/// Superficie base de la app: tarjeta redondeada con sombra suave.
+class AppCard extends StatelessWidget {
+  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(AppSpace.md), this.color, this.onTap});
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color? color;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.only(bottom: 6),
-      decoration: rule ? BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.ink, width: 1))) : null,
-      child: Row(
-        children: [
-          Expanded(child: Text(text.toUpperCase(), style: AppText.label(context))),
-          ?trailing,
-        ],
+    final radius = BorderRadius.circular(AppRadius.lg);
+    return DecoratedBox(
+      decoration: AppDepth.card(context, color: color),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
 }
 
-/// Tabla de dos columnas con filetes, como la ficha técnica de la web.
+/// Título de sección: texto en seminegrita con acción opcional a la derecha.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key, this.trailing, this.rule = false});
+  final String text;
+  final Widget? trailing;
+
+  /// Se conserva por compatibilidad; el estilo actual no dibuja filete.
+  final bool rule;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.colors.ink, letterSpacing: -0.1),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lista de datos dentro de una tarjeta: etiqueta a la izquierda, valor a la derecha.
 class SpecTable extends StatelessWidget {
   const SpecTable(this.rows, {super.key, this.monoKeys = const {}});
   final List<(String, String)> rows;
@@ -33,26 +67,41 @@ class SpecTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (final r in rows)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.line))),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 140, child: Text(r.$1, style: TextStyle(color: context.colors.muted, fontSize: 14))),
-                Expanded(
-                  child: Text(
-                    r.$2,
-                    style: monoKeys.contains(r.$1) ? AppText.mono(context, size: 14) : TextStyle(fontSize: 15, height: 1.3),
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              decoration: i == rows.length - 1
+                  ? null
+                  : BoxDecoration(
+                      border: Border(bottom: BorderSide(color: context.colors.line)),
+                    ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: Text(rows[i].$1, style: TextStyle(color: context.colors.muted, fontSize: 14)),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 6,
+                    child: Text(
+                      rows[i].$2,
+                      textAlign: TextAlign.right,
+                      style: monoKeys.contains(rows[i].$1)
+                          ? AppText.mono(context, size: 15)
+                          : const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -62,46 +111,53 @@ class StatusPill extends StatelessWidget {
   final OrderStatus status;
 
   Color _color(BuildContext context) => switch (status) {
-        OrderStatus.confirmado => context.colors.info,
-        OrderStatus.enProceso => context.colors.warning,
-        OrderStatus.listo => context.colors.green,
-        OrderStatus.entregado => context.colors.green,
-        OrderStatus.cancelado => context.colors.muted,
-      };
+    OrderStatus.confirmado => context.colors.info,
+    OrderStatus.enProceso => context.colors.warning,
+    OrderStatus.listo => context.colors.green,
+    OrderStatus.entregado => context.colors.green,
+    OrderStatus.cancelado => context.colors.muted,
+  };
 
   @override
   Widget build(BuildContext context) {
     final c = _color(context);
     final filled = status == OrderStatus.entregado;
     return MergeSemantics(
-      child: Semantics(
-        label: 'Estado:',
-        child: _pill(context, c, filled),
-      ),
+      child: Semantics(label: 'Estado:', child: _pill(context, c, filled)),
     );
   }
 
+  /// Fondo de la pastilla: el color del estado muy diluido sobre la tarjeta.
+  static Color tint(BuildContext context, Color c) =>
+      Color.alphaBlend(c.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.12), context.colors.card);
+
   Widget _pill(BuildContext context, Color c, bool filled) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: filled ? c : Colors.transparent,
-            border: Border.all(color: c, width: 1.5),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+      decoration: BoxDecoration(color: tint(context, c), borderRadius: BorderRadius.circular(99)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: filled ? c : Colors.transparent,
+              border: Border.all(color: c, width: 1.5),
+            ),
           ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          status.label.toUpperCase(),
-          style: AppText.label(context, color: c, size: 11).copyWith(
-            decoration: status == OrderStatus.cancelado ? TextDecoration.lineThrough : null,
+          const SizedBox(width: 6),
+          Text(
+            status.label,
+            style: AppText.label(
+              context,
+              color: c,
+              size: 12,
+            ).copyWith(fontWeight: FontWeight.w700, decoration: status == OrderStatus.cancelado ? TextDecoration.lineThrough : null),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -157,7 +213,10 @@ class _ChoiceFieldState extends State<ChoiceField> {
       children: [
         Semantics(
           header: true,
-          child: Text('${widget.label}${widget.required ? ' *' : ''}'.toUpperCase(), style: AppText.label(context)),
+          child: Text(
+            '${widget.label}${widget.required ? ' *' : ''}',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.colors.ink),
+          ),
         ),
         const SizedBox(height: AppSpace.sm),
         Wrap(
@@ -219,7 +278,10 @@ class FieldError extends StatelessWidget {
             ExcludeSemantics(child: Icon(Icons.error_outline, size: 18, color: context.colors.error)),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(message, style: TextStyle(color: context.colors.error, fontSize: 13, fontWeight: FontWeight.w500)),
+              child: Text(
+                message,
+                style: TextStyle(color: context.colors.error, fontSize: 13, fontWeight: FontWeight.w500),
+              ),
             ),
           ],
         ),
@@ -244,8 +306,8 @@ class FormErrorBanner extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.md),
         decoration: BoxDecoration(
           color: context.colors.errorSoft,
-          borderRadius: BorderRadius.circular(6),
-          border: Border(left: BorderSide(color: context.colors.error, width: 4)),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: context.colors.error.withValues(alpha: 0.35)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,10 +346,10 @@ class OrderListSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget bar(double w, double h) => Container(
-          width: w,
-          height: h,
-          decoration: BoxDecoration(color: context.colors.mutedBg, borderRadius: BorderRadius.circular(3)),
-        );
+      width: w,
+      height: h,
+      decoration: BoxDecoration(color: context.colors.mutedBg, borderRadius: BorderRadius.circular(6)),
+    );
     return Semantics(
       label: 'Cargando pedidos',
       child: ExcludeSemantics(
@@ -295,21 +357,16 @@ class OrderListSkeleton extends StatelessWidget {
           children: [
             for (var i = 0; i < rows; i++)
               Container(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.line))),
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(AppSpace.md),
+                decoration: AppDepth.card(context),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          bar(150, 14),
-                          const SizedBox(height: 10),
-                          bar(200, 18),
-                          const SizedBox(height: 8),
-                          bar(240, 14),
-                        ],
+                        children: [bar(150, 14), const SizedBox(height: 10), bar(200, 18), const SizedBox(height: 8), bar(240, 14)],
                       ),
                     ),
                     bar(64, 14),
@@ -338,11 +395,20 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: context.colors.green),
-          const SizedBox(height: 14),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(color: context.colors.greenSoft, shape: BoxShape.circle),
+            child: Icon(icon, size: 32, color: context.colors.green),
+          ),
+          const SizedBox(height: 18),
           Text(title, textAlign: TextAlign.center, style: AppText.display(context, size: 22)),
           const SizedBox(height: 8),
-          Text(message, textAlign: TextAlign.center, style: TextStyle(color: context.colors.muted, height: 1.4)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.colors.muted, height: 1.4),
+          ),
           if (action != null) ...[const SizedBox(height: 20), action!],
         ],
       ),
@@ -351,9 +417,8 @@ class EmptyState extends StatelessWidget {
 }
 
 void showError(BuildContext context, Object e) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(e.toString()), backgroundColor: context.colors.error, duration: Duration(seconds: 6)),
-  );
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(e.toString()), backgroundColor: context.colors.error, duration: Duration(seconds: 6)));
 }
 
 void showInfo(BuildContext context, String message) {
@@ -369,7 +434,7 @@ Future<T> runWithProgress<T>(BuildContext context, Future<T> Function(ValueNotif
     builder: (_) => PopScope(
       canPop: false,
       child: Dialog(
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.xl))),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Row(

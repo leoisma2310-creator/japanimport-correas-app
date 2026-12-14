@@ -10,7 +10,8 @@ class PaperColors {
   static const hint = Color(0xFF686D67);
 }
 
-/// Paleta «Ficha de referencia» de JapanImport, en versión clara y oscura.
+/// Paleta de JapanImport en versión clara y oscura: verde de marca sobre
+/// superficies neutras, con tarjetas blancas que se separan del fondo.
 ///
 /// Contraste medido (WCAG): todo el texto ≥ 4.5:1 sobre `paper` y `card` en los
 /// dos modos; `control` (bordes de campos, casillas y botones) ≥ 3:1.
@@ -71,18 +72,18 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color inverseAccent;
 
   static const light = AppPalette(
-    paper: Color(0xFFF1F1EE),
-    surface: Color(0xFFFBFBF8),
+    paper: Color(0xFFF2F3F0),
+    surface: Color(0xFFFAFAF8),
     card: Color(0xFFFFFFFF),
     ink: Color(0xFF161A17),
     green: Color(0xFF1F4D3A),
     onGreen: Color(0xFFF4F6F2),
-    greenSoft: Color(0xFFDFE9E2),
+    greenSoft: Color(0xFFE1ECE5),
     muted: Color(0xFF5F655F),
     hint: Color(0xFF686D67),
-    mutedBg: Color(0xFFE9E9E3),
-    line: Color(0xFFD6D6CD),
-    lineStrong: Color(0xFFB9B9AD),
+    mutedBg: Color(0xFFEBEDE9),
+    line: Color(0xFFE1E3DE),
+    lineStrong: Color(0xFFC6C9C2),
     control: Color(0xFF878B83),
     error: Color(0xFFA3332B),
     errorSoft: Color(0xFFF6E4E1),
@@ -94,17 +95,17 @@ class AppPalette extends ThemeExtension<AppPalette> {
   );
 
   static const dark = AppPalette(
-    paper: Color(0xFF121513),
-    surface: Color(0xFF181C19),
-    card: Color(0xFF1E2420),
+    paper: Color(0xFF0F1211),
+    surface: Color(0xFF171B19),
+    card: Color(0xFF1C211E),
     ink: Color(0xFFE8ECE6),
     green: Color(0xFF86C9A5),
     onGreen: Color(0xFF0D1F16),
     greenSoft: Color(0xFF1C3328),
     muted: Color(0xFFA5ACA4),
     hint: Color(0xFF949B93),
-    mutedBg: Color(0xFF262C28),
-    line: Color(0xFF323934),
+    mutedBg: Color(0xFF252B27),
+    line: Color(0xFF2D3430),
     lineStrong: Color(0xFF4F5850),
     control: Color(0xFF6B746C),
     error: Color(0xFFF2948A),
@@ -168,14 +169,43 @@ class AppSpace {
   static const section = 32.0;
 }
 
+/// Radios: más grandes cuanto mayor es la superficie.
+class AppRadius {
+  static const sm = 10.0;
+  static const md = 14.0;
+  static const lg = 20.0;
+  static const xl = 26.0;
+}
+
+/// Profundidad: sombra suave en modo claro; en oscuro la sombra no se ve,
+/// así que la tarjeta se separa con un borde tenue.
+class AppDepth {
+  static List<BoxShadow> soft(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+      ? const []
+      : const [
+          BoxShadow(color: Color(0x0D16261C), blurRadius: 2, offset: Offset(0, 1)),
+          BoxShadow(color: Color(0x1216261C), blurRadius: 24, spreadRadius: -6, offset: Offset(0, 10)),
+        ];
+
+  static Border? edge(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? Border.all(color: context.colors.line) : null;
+
+  /// Decoración de tarjeta estándar.
+  static BoxDecoration card(BuildContext context, {Color? color, double radius = AppRadius.lg}) => BoxDecoration(
+    color: color ?? context.colors.card,
+    borderRadius: BorderRadius.circular(radius),
+    boxShadow: soft(context),
+    border: edge(context),
+  );
+}
+
 /// Duraciones compartidas. Devuelven cero si el sistema pide reducir el movimiento.
 class AppMotion {
   static const _fast = Duration(milliseconds: 120);
   static const _base = Duration(milliseconds: 200);
   static const _slow = Duration(milliseconds: 280);
 
-  static Duration _of(BuildContext context, Duration d) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false ? Duration.zero : d;
+  static Duration _of(BuildContext context, Duration d) => MediaQuery.maybeDisableAnimationsOf(context) ?? false ? Duration.zero : d;
 
   /// Toques y cambios de estado pequeños.
   static Duration fast(BuildContext context) => _of(context, _fast);
@@ -188,42 +218,45 @@ class AppMotion {
 }
 
 class AppText {
-  /// Etiquetas: Archivo Narrow en mayúsculas con tracking. Nunca por debajo de 12.
-  static TextStyle label(BuildContext context, {Color? color, double size = 12}) => GoogleFonts.archivoNarrow(
-        fontSize: size < 12 ? 12 : size,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.4,
-        color: color ?? context.colors.muted,
-      );
+  /// Etiquetas pequeñas: seminegrita, sin mayúsculas forzadas. Nunca por debajo de 12.
+  static TextStyle label(BuildContext context, {Color? color, double size = 13}) => GoogleFonts.plusJakartaSans(
+    fontSize: size < 12 ? 12 : size,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.1,
+    color: color ?? context.colors.muted,
+  );
 
-  /// Folios, medidas y montos.
-  static TextStyle mono(BuildContext context, {double size = 14, FontWeight weight = FontWeight.w500, Color? color}) =>
-      GoogleFonts.ibmPlexMono(
+  /// Folios, medidas y montos: cifras de ancho fijo para que alineen.
+  static TextStyle mono(BuildContext context, {double size = 14, FontWeight weight = FontWeight.w600, Color? color}) =>
+      GoogleFonts.plusJakartaSans(
         fontSize: size,
         fontWeight: weight,
+        letterSpacing: 0.2,
         color: color ?? context.colors.ink,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
   static TextStyle display(BuildContext context, {double size = 28, Color? color}) => _display(size, color ?? context.colors.ink);
 
-  static TextStyle _display(double size, Color color) => GoogleFonts.archivoNarrow(
-        fontSize: size,
-        fontWeight: FontWeight.w700,
-        height: 1.05,
-        letterSpacing: -0.2,
-        color: color,
-      );
+  static TextStyle _display(double size, Color color) => GoogleFonts.plusJakartaSans(
+    fontSize: size,
+    fontWeight: FontWeight.w800,
+    height: 1.12,
+    letterSpacing: size >= 24 ? -0.6 : -0.3,
+    color: color,
+  );
 }
 
 ThemeData buildAppTheme(Brightness brightness) {
   final p = brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
   final base = ThemeData(useMaterial3: true, brightness: brightness);
-  final textTheme = GoogleFonts.archivoTextTheme(base.textTheme).apply(bodyColor: p.ink, displayColor: p.ink);
-  const radius = BorderRadius.all(Radius.circular(6));
+  final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(bodyColor: p.ink, displayColor: p.ink);
+  const radius = BorderRadius.all(Radius.circular(AppRadius.md));
 
-  OutlineInputBorder border(Color c, [double w = 1]) =>
-      OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: c, width: w));
+  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+    borderRadius: radius,
+    borderSide: BorderSide(color: c, width: w),
+  );
 
   return base.copyWith(
     extensions: [p],
@@ -255,14 +288,14 @@ ThemeData buildAppTheme(Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: AppText._display(22, p.ink),
+      titleTextStyle: AppText._display(20, p.ink),
     ),
     dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: p.card,
       isDense: false,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       labelStyle: TextStyle(color: p.muted),
       floatingLabelStyle: TextStyle(color: p.green, fontWeight: FontWeight.w600),
       hintStyle: TextStyle(color: p.hint),
@@ -286,22 +319,27 @@ ThemeData buildAppTheme(Brightness brightness) {
         foregroundColor: p.onGreen,
         disabledBackgroundColor: p.mutedBg,
         disabledForegroundColor: p.muted,
-        minimumSize: const Size(64, 52),
+        minimumSize: const Size(64, 54),
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: radius),
-        textStyle: GoogleFonts.archivo(fontWeight: FontWeight.w600, fontSize: 16),
+        textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 16),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: p.ink,
-        minimumSize: const Size(64, 52),
+        minimumSize: const Size(64, 54),
+        backgroundColor: p.card,
         side: BorderSide(color: p.control),
         shape: const RoundedRectangleBorder(borderRadius: radius),
-        textStyle: GoogleFonts.archivo(fontWeight: FontWeight.w600, fontSize: 15),
+        textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: p.green, textStyle: GoogleFonts.archivo(fontWeight: FontWeight.w600)),
+      style: TextButton.styleFrom(
+        foregroundColor: p.green,
+        textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+      ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
@@ -318,12 +356,12 @@ ThemeData buildAppTheme(Brightness brightness) {
       selectedColor: p.green,
       disabledColor: p.mutedBg,
       side: BorderSide(color: p.control),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(4))),
-      labelStyle: GoogleFonts.archivo(fontSize: 15, color: p.ink),
-      secondaryLabelStyle: GoogleFonts.archivo(fontSize: 15, color: p.onGreen, fontWeight: FontWeight.w600),
+      shape: const StadiumBorder(),
+      labelStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: p.ink),
+      secondaryLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: p.onGreen, fontWeight: FontWeight.w600),
       checkmarkColor: p.onGreen,
       pressElevation: 0,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     ),
     // Área táctil mínima de 48 dp en chips, casillas e íconos.
     materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -332,17 +370,41 @@ ThemeData buildAppTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: p.green,
       foregroundColor: p.onGreen,
-      shape: const RoundedRectangleBorder(borderRadius: radius),
+      elevation: 2,
+      highlightElevation: 4,
+      extendedTextStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 16),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg))),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: p.inverse,
-      contentTextStyle: GoogleFonts.archivo(color: p.onInverse),
+      contentTextStyle: GoogleFonts.plusJakartaSans(color: p.onInverse),
       actionTextColor: p.inverseAccent,
       shape: const RoundedRectangleBorder(borderRadius: radius),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: p.surface, surfaceTintColor: Colors.transparent),
-    popupMenuTheme: PopupMenuThemeData(color: p.surface, surfaceTintColor: Colors.transparent),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.xl))),
+      titleTextStyle: AppText._display(20, p.ink),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
+    ),
+    cardTheme: CardThemeData(
+      color: p.card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg))),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(borderRadius: radius),
+    ),
     datePickerTheme: DatePickerThemeData(backgroundColor: p.surface, surfaceTintColor: Colors.transparent),
     listTileTheme: ListTileThemeData(textColor: p.ink, iconColor: p.muted),
     switchTheme: SwitchThemeData(
@@ -354,6 +416,7 @@ ThemeData buildAppTheme(Brightness brightness) {
       fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.green : Colors.transparent),
       checkColor: WidgetStatePropertyAll(p.onGreen),
       side: BorderSide(color: p.control, width: 1.5),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(5))),
     ),
   );
 }

@@ -40,12 +40,11 @@ class DoneScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  (delivery ? 'Entrega registrada' : (o.kind == OrderKind.reserva ? 'Reserva confirmada' : 'Pedido confirmado'))
-                      .toUpperCase(),
-                  style: AppText.label(context, color: context.colors.green),
+                  delivery ? 'Entrega registrada' : (o.kind == OrderKind.reserva ? 'Reserva confirmada' : 'Pedido confirmado'),
+                  style: AppText.label(context, color: context.colors.green, size: 15).copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
-                Text(o.folio, style: AppText.mono(context, size: 34, weight: FontWeight.w600)),
+                Text(o.folio, style: AppText.mono(context, size: 32, weight: FontWeight.w800)),
                 const SizedBox(height: 6),
                 Text('${o.customerName} · ${Fmt.phone(o.customerPhone)}', style: TextStyle(color: context.colors.muted, fontSize: 15)),
                 const SizedBox(height: 24),

@@ -16,13 +16,13 @@ class SignatureBox extends StatefulWidget {
 
   /// Controlador con el trazo y fondo blanco que usa la app.
   static SignatureController newController() => SignatureController(
-        penStrokeWidth: 2.6,
-        penColor: PaperColors.ink,
-        exportBackgroundColor: Colors.white,
-        exportPenColor: PaperColors.ink,
-        // Vibración leve al levantar el dedo: confirma que el trazo quedó.
-        onDrawEnd: HapticFeedback.selectionClick,
-      );
+    penStrokeWidth: 2.6,
+    penColor: PaperColors.ink,
+    exportBackgroundColor: Colors.white,
+    exportPenColor: PaperColors.ink,
+    // Vibración leve al levantar el dedo: confirma que el trazo quedó.
+    onDrawEnd: HapticFeedback.selectionClick,
+  );
 
   /// PNG de la firma recortado a su trazo y redibujado en alta resolución
   /// (vectorial, no reescalado), o null si está vacía. Así llena el recuadro
@@ -98,13 +98,13 @@ class _SignatureBoxState extends State<SignatureBox> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Container(
             height: widget.height,
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: empty ? context.colors.control : context.colors.green, width: empty ? 1 : 1.6),
-              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: empty ? context.colors.control : context.colors.green, width: empty ? 1 : 2),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Stack(
               children: [
@@ -147,13 +147,21 @@ class _SignatureBoxState extends State<SignatureBox> {
         Row(
           children: [
             ExcludeSemantics(
-              child: Icon(empty ? Icons.draw_outlined : Icons.check_circle, size: 18, color: empty ? context.colors.muted : context.colors.green),
+              child: Icon(
+                empty ? Icons.draw_outlined : Icons.check_circle,
+                size: 18,
+                color: empty ? context.colors.muted : context.colors.green,
+              ),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 empty ? widget.caption : 'Firmado · ${widget.caption}',
-                style: TextStyle(fontSize: 14, color: empty ? context.colors.muted : context.colors.green, fontWeight: empty ? null : FontWeight.w600),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: empty ? context.colors.muted : context.colors.green,
+                  fontWeight: empty ? null : FontWeight.w600,
+                ),
               ),
             ),
             TextButton.icon(

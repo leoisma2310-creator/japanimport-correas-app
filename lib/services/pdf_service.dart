@@ -55,62 +55,73 @@ class PdfService {
     final theme = pw.ThemeData.withFont(base: f.base, bold: f.bold);
     final link = store.receiptLink(order.publicToken, doc: kind == ReceiptKind.confirm ? 'confirm' : 'delivery');
 
-    pw.TextStyle label([PdfColor color = _muted]) =>
-        pw.TextStyle(font: f.narrow, fontSize: 7.5, letterSpacing: 1.1, color: color);
+    pw.TextStyle label([PdfColor color = _muted]) => pw.TextStyle(font: f.narrow, fontSize: 7.5, letterSpacing: 1.1, color: color);
     pw.TextStyle mono(double size) => pw.TextStyle(font: f.mono, fontSize: size, color: _ink);
 
     pw.Widget section(String title, List<(String, String)> rows, {bool monoValues = false}) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-          children: [
-            pw.Text(title.toUpperCase(), style: label()),
-            pw.SizedBox(height: 4),
-            pw.Container(height: 0.9, color: _ink),
-            ...rows.map(
-              (r) => pw.Container(
-                padding: const pw.EdgeInsets.symmetric(vertical: 4.2),
-                decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: _line, width: 0.6))),
-                child: pw.Row(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.SizedBox(width: 108, child: pw.Text(r.$1, style: const pw.TextStyle(fontSize: 8.5, color: _muted))),
-                    pw.Expanded(child: pw.Text(r.$2, style: monoValues ? mono(8.8) : const pw.TextStyle(fontSize: 9, color: _ink))),
-                  ],
-                ),
-              ),
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        pw.Text(title.toUpperCase(), style: label()),
+        pw.SizedBox(height: 4),
+        pw.Container(height: 0.9, color: _ink),
+        ...rows.map(
+          (r) => pw.Container(
+            padding: const pw.EdgeInsets.symmetric(vertical: 4.2),
+            decoration: const pw.BoxDecoration(
+              border: pw.Border(bottom: pw.BorderSide(color: _line, width: 0.6)),
             ),
-          ],
-        );
-
-    pw.Widget signatureBox(String title, Uint8List? png, String? name, DateTime? at, {String empty = 'Pendiente'}) =>
-        pw.Container(
-          decoration: pw.BoxDecoration(border: pw.Border.all(color: _line, width: 0.8), borderRadius: pw.BorderRadius.circular(3)),
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-            children: [
-              pw.Container(
-                height: 78,
-                padding: const pw.EdgeInsets.all(6),
-                alignment: pw.Alignment.center,
-                child: png != null
-                    ? pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain)
-                    : pw.Text(empty, style: const pw.TextStyle(fontSize: 8, color: _muted)),
-              ),
-              pw.Container(
-                padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 6),
-                decoration: const pw.BoxDecoration(color: _paper, border: pw.Border(top: pw.BorderSide(color: _line, width: 0.6))),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(title.toUpperCase(), style: label()),
-                    pw.SizedBox(height: 2),
-                    pw.Text(name ?? '—', style: pw.TextStyle(font: f.bold, fontSize: 9)),
-                    pw.Text(at != null ? Fmt.dateTime(at) : '—', style: const pw.TextStyle(fontSize: 7.5, color: _muted)),
-                  ],
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.SizedBox(
+                  width: 108,
+                  child: pw.Text(r.$1, style: const pw.TextStyle(fontSize: 8.5, color: _muted)),
                 ),
-              ),
-            ],
+                pw.Expanded(
+                  child: pw.Text(r.$2, style: monoValues ? mono(8.8) : const pw.TextStyle(fontSize: 9, color: _ink)),
+                ),
+              ],
+            ),
           ),
-        );
+        ),
+      ],
+    );
+
+    pw.Widget signatureBox(String title, Uint8List? png, String? name, DateTime? at, {String empty = 'Pendiente'}) => pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: _line, width: 0.8),
+        borderRadius: pw.BorderRadius.circular(3),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          pw.Container(
+            height: 78,
+            padding: const pw.EdgeInsets.all(6),
+            alignment: pw.Alignment.center,
+            child: png != null
+                ? pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain)
+                : pw.Text(empty, style: const pw.TextStyle(fontSize: 8, color: _muted)),
+          ),
+          pw.Container(
+            padding: const pw.EdgeInsets.fromLTRB(8, 5, 8, 6),
+            decoration: const pw.BoxDecoration(
+              color: _paper,
+              border: pw.Border(top: pw.BorderSide(color: _line, width: 0.6)),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(title.toUpperCase(), style: label()),
+                pw.SizedBox(height: 2),
+                pw.Text(name ?? '—', style: pw.TextStyle(font: f.bold, fontSize: 9)),
+                pw.Text(at != null ? Fmt.dateTime(at) : '—', style: const pw.TextStyle(fontSize: 7.5, color: _muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
 
     final strapRows = <(String, String)>[
       ('Material', order.strapMaterial),
@@ -153,11 +164,16 @@ class PdfService {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text(store.storeName.toUpperCase(), style: pw.TextStyle(font: f.narrow, fontSize: 16, letterSpacing: 2, color: _green)),
+                    pw.Text(
+                      store.storeName.toUpperCase(),
+                      style: pw.TextStyle(font: f.narrow, fontSize: 16, letterSpacing: 2, color: _green),
+                    ),
                     if (store.storeAddress.isNotEmpty) pw.Text(store.storeAddress, style: const pw.TextStyle(fontSize: 8, color: _muted)),
                     if (store.storePhone.isNotEmpty || store.storeEmail.isNotEmpty)
-                      pw.Text([store.storePhone, store.storeEmail].where((s) => s.isNotEmpty).join(' · '),
-                          style: const pw.TextStyle(fontSize: 8, color: _muted)),
+                      pw.Text(
+                        [store.storePhone, store.storeEmail].where((s) => s.isNotEmpty).join(' · '),
+                        style: const pw.TextStyle(fontSize: 8, color: _muted),
+                      ),
                   ],
                 ),
               ),
@@ -171,7 +187,10 @@ class PdfService {
                         .toUpperCase(),
                     style: label(_green),
                   ),
-                  pw.Text(order.folio, style: pw.TextStyle(font: f.mono, fontSize: 24, color: _ink)),
+                  pw.Text(
+                    order.folio,
+                    style: pw.TextStyle(font: f.mono, fontSize: 24, color: _ink),
+                  ),
                   pw.Text(Fmt.date(order.createdAt), style: const pw.TextStyle(fontSize: 8.5, color: _muted)),
                 ],
               ),
@@ -220,12 +239,19 @@ class PdfService {
               pw.Container(
                 width: 150,
                 padding: const pw.EdgeInsets.all(10),
-                decoration: pw.BoxDecoration(color: _paper, border: pw.Border.all(color: _line, width: 0.6)),
+                decoration: pw.BoxDecoration(
+                  color: _paper,
+                  border: pw.Border.all(color: _line, width: 0.6),
+                ),
                 child: pw.Column(
                   children: [
                     pw.BarcodeWidget(barcode: pw.Barcode.qrCode(), data: link, width: 88, height: 88, color: _ink),
                     pw.SizedBox(height: 6),
-                    pw.Text('Consulta este comprobante en línea', textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7.5, color: _muted)),
+                    pw.Text(
+                      'Consulta este comprobante en línea',
+                      textAlign: pw.TextAlign.center,
+                      style: const pw.TextStyle(fontSize: 7.5, color: _muted),
+                    ),
                   ],
                 ),
               ),
@@ -240,7 +266,12 @@ class PdfService {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Expanded(
-                child: signatureBox('Firma de conformidad del pedido', confirmSignature, order.confirmSignerName, order.confirmSignedAt ?? order.createdAt),
+                child: signatureBox(
+                  'Firma de conformidad del pedido',
+                  confirmSignature,
+                  order.confirmSignerName,
+                  order.confirmSignedAt ?? order.createdAt,
+                ),
               ),
               pw.SizedBox(width: 16),
               pw.Expanded(

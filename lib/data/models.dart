@@ -24,8 +24,7 @@ enum OrderStatus {
   /// Valor tal como lo guarda el servidor.
   String get api => this == OrderStatus.enProceso ? 'en_proceso' : name;
 
-  static OrderStatus parse(String v) =>
-      OrderStatus.values.firstWhere((e) => e.api == v, orElse: () => OrderStatus.confirmado);
+  static OrderStatus parse(String v) => OrderStatus.values.firstWhere((e) => e.api == v, orElse: () => OrderStatus.confirmado);
 
   bool get isOpen => this != OrderStatus.entregado && this != OrderStatus.cancelado;
 }
@@ -35,11 +34,11 @@ enum OrderFileKind { confirmSignature, receivedSignature, confirmPdf, deliveryPd
 
 extension OrderFileKindApi on OrderFileKind {
   String get api => switch (this) {
-        OrderFileKind.confirmSignature => 'confirm_signature',
-        OrderFileKind.receivedSignature => 'received_signature',
-        OrderFileKind.confirmPdf => 'confirm_pdf',
-        OrderFileKind.deliveryPdf => 'delivery_pdf',
-      };
+    OrderFileKind.confirmSignature => 'confirm_signature',
+    OrderFileKind.receivedSignature => 'received_signature',
+    OrderFileKind.confirmPdf => 'confirm_pdf',
+    OrderFileKind.deliveryPdf => 'delivery_pdf',
+  };
 }
 
 double? _d(dynamic v) => v == null ? null : (v as num).toDouble();
@@ -132,52 +131,48 @@ class StrapOrder {
 
   String get watchLabel => [watchBrand, watchModel].whereType<String>().where((s) => s.isNotEmpty).join(' ');
 
-  String get strapSummary => [
-        strapMaterial,
-        '${Fmt.mm(lugWidthMm)} mm',
-        ?strapColor,
-      ].join(' · ');
+  String get strapSummary => [strapMaterial, '${Fmt.mm(lugWidthMm)} mm', ?strapColor].join(' · ');
 
   factory StrapOrder.fromJson(Map<String, dynamic> j) => StrapOrder(
-        id: j['id'] as String,
-        folio: j['folio'] as String,
-        kind: OrderKind.parse(j['kind'] as String),
-        status: OrderStatus.parse(j['status'] as String),
-        customerName: j['customerName'] as String,
-        customerPhone: j['customerPhone'] as String,
-        customerEmail: j['customerEmail'] as String?,
-        whatsappConsent: j['whatsappConsent'] as bool? ?? false,
-        watchBrand: j['watchBrand'] as String,
-        watchModel: j['watchModel'] as String?,
-        watchReference: j['watchReference'] as String?,
-        strapMaterial: j['strapMaterial'] as String,
-        strapColor: j['strapColor'] as String?,
-        stitchingColor: j['stitchingColor'] as String?,
-        lugWidthMm: _d(j['lugWidthMm']) ?? 0,
-        buckleWidthMm: _d(j['buckleWidthMm']),
-        strapLength: j['strapLength'] as String?,
-        claspType: j['claspType'] as String?,
-        hardwareFinish: j['hardwareFinish'] as String?,
-        quickRelease: j['quickRelease'] as bool? ?? false,
-        quantity: (j['quantity'] as num?)?.toInt() ?? 1,
-        notes: j['notes'] as String?,
-        price: _d(j['price']),
-        deposit: _d(j['deposit']),
-        balance: _d(j['balance']),
-        currency: j['currency'] as String? ?? 'MXN',
-        estimatedDate: j['estimatedDate'] as String?,
-        confirmSignerName: j['confirmSignerName'] as String?,
-        confirmSignedAt: _t(j['confirmSignedAt']),
-        hasConfirmSignature: j['hasConfirmSignature'] as bool? ?? false,
-        hasConfirmPdf: j['hasConfirmPdf'] as bool? ?? false,
-        receivedSignerName: j['receivedSignerName'] as String?,
-        receivedAt: _t(j['receivedAt']),
-        hasReceivedSignature: j['hasReceivedSignature'] as bool? ?? false,
-        hasDeliveryPdf: j['hasDeliveryPdf'] as bool? ?? false,
-        publicToken: j['publicToken'] as String,
-        createdByDevice: j['createdByDevice'] as String?,
-        createdAt: _t(j['createdAt'])!,
-      );
+    id: j['id'] as String,
+    folio: j['folio'] as String,
+    kind: OrderKind.parse(j['kind'] as String),
+    status: OrderStatus.parse(j['status'] as String),
+    customerName: j['customerName'] as String,
+    customerPhone: j['customerPhone'] as String,
+    customerEmail: j['customerEmail'] as String?,
+    whatsappConsent: j['whatsappConsent'] as bool? ?? false,
+    watchBrand: j['watchBrand'] as String,
+    watchModel: j['watchModel'] as String?,
+    watchReference: j['watchReference'] as String?,
+    strapMaterial: j['strapMaterial'] as String,
+    strapColor: j['strapColor'] as String?,
+    stitchingColor: j['stitchingColor'] as String?,
+    lugWidthMm: _d(j['lugWidthMm']) ?? 0,
+    buckleWidthMm: _d(j['buckleWidthMm']),
+    strapLength: j['strapLength'] as String?,
+    claspType: j['claspType'] as String?,
+    hardwareFinish: j['hardwareFinish'] as String?,
+    quickRelease: j['quickRelease'] as bool? ?? false,
+    quantity: (j['quantity'] as num?)?.toInt() ?? 1,
+    notes: j['notes'] as String?,
+    price: _d(j['price']),
+    deposit: _d(j['deposit']),
+    balance: _d(j['balance']),
+    currency: j['currency'] as String? ?? 'MXN',
+    estimatedDate: j['estimatedDate'] as String?,
+    confirmSignerName: j['confirmSignerName'] as String?,
+    confirmSignedAt: _t(j['confirmSignedAt']),
+    hasConfirmSignature: j['hasConfirmSignature'] as bool? ?? false,
+    hasConfirmPdf: j['hasConfirmPdf'] as bool? ?? false,
+    receivedSignerName: j['receivedSignerName'] as String?,
+    receivedAt: _t(j['receivedAt']),
+    hasReceivedSignature: j['hasReceivedSignature'] as bool? ?? false,
+    hasDeliveryPdf: j['hasDeliveryPdf'] as bool? ?? false,
+    publicToken: j['publicToken'] as String,
+    createdByDevice: j['createdByDevice'] as String?,
+    createdAt: _t(j['createdAt'])!,
+  );
 }
 
 class OrderEvent {
@@ -187,12 +182,8 @@ class OrderEvent {
   final String? actor;
   final DateTime createdAt;
 
-  factory OrderEvent.fromJson(Map<String, dynamic> j) => OrderEvent(
-        event: j['event'] as String,
-        note: j['note'] as String?,
-        actor: j['actor'] as String?,
-        createdAt: _t(j['createdAt'])!,
-      );
+  factory OrderEvent.fromJson(Map<String, dynamic> j) =>
+      OrderEvent(event: j['event'] as String, note: j['note'] as String?, actor: j['actor'] as String?, createdAt: _t(j['createdAt'])!);
 }
 
 class OrderDetail {
@@ -234,10 +225,9 @@ class OrderList {
 
   factory OrderList.fromJson(Map<String, dynamic> j) {
     final s = (j['summary'] as Map<String, dynamic>?) ?? const {};
-    return OrderList(
-      ((j['orders'] as List?) ?? const []).map((e) => StrapOrder.fromJson(e as Map<String, dynamic>)).toList(),
-      {for (final st in OrderStatus.values) st: (s[st.api] as num?)?.toInt() ?? 0},
-    );
+    return OrderList(((j['orders'] as List?) ?? const []).map((e) => StrapOrder.fromJson(e as Map<String, dynamic>)).toList(), {
+      for (final st in OrderStatus.values) st: (s[st.api] as num?)?.toInt() ?? 0,
+    });
   }
 }
 
@@ -275,31 +265,31 @@ class OrderDraft {
   static String? _n(String s) => s.trim().isEmpty ? null : s.trim();
 
   Map<String, dynamic> toJson() => {
-        'clientRequestId': clientRequestId,
-        'kind': kind.name,
-        'customerName': customerName.trim(),
-        'customerPhone': customerPhone,
-        'customerEmail': _n(customerEmail),
-        'whatsappConsent': whatsappConsent,
-        'watchBrand': watchBrand.trim(),
-        'watchModel': _n(watchModel),
-        'watchReference': _n(watchReference),
-        'strapMaterial': strapMaterial.trim(),
-        'strapColor': _n(strapColor),
-        'stitchingColor': _n(stitchingColor),
-        'lugWidthMm': lugWidthMm,
-        'buckleWidthMm': buckleWidthMm,
-        'strapLength': _n(strapLength),
-        'claspType': _n(claspType),
-        'hardwareFinish': _n(hardwareFinish),
-        'quickRelease': quickRelease,
-        'quantity': quantity,
-        'notes': _n(notes),
-        'price': price,
-        'deposit': deposit,
-        'estimatedDate': estimatedDate == null ? null : DateFormat('yyyy-MM-dd').format(estimatedDate!),
-        'confirmSignerName': confirmSignerName.trim(),
-      };
+    'clientRequestId': clientRequestId,
+    'kind': kind.name,
+    'customerName': customerName.trim(),
+    'customerPhone': customerPhone,
+    'customerEmail': _n(customerEmail),
+    'whatsappConsent': whatsappConsent,
+    'watchBrand': watchBrand.trim(),
+    'watchModel': _n(watchModel),
+    'watchReference': _n(watchReference),
+    'strapMaterial': strapMaterial.trim(),
+    'strapColor': _n(strapColor),
+    'stitchingColor': _n(stitchingColor),
+    'lugWidthMm': lugWidthMm,
+    'buckleWidthMm': buckleWidthMm,
+    'strapLength': _n(strapLength),
+    'claspType': _n(claspType),
+    'hardwareFinish': _n(hardwareFinish),
+    'quickRelease': quickRelease,
+    'quantity': quantity,
+    'notes': _n(notes),
+    'price': price,
+    'deposit': deposit,
+    'estimatedDate': estimatedDate == null ? null : DateFormat('yyyy-MM-dd').format(estimatedDate!),
+    'confirmSignerName': confirmSignerName.trim(),
+  };
 }
 
 /// Formatos de México.

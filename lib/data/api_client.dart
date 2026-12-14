@@ -35,11 +35,7 @@ class ApiClient {
     return query == null || query.isEmpty ? base : base.replace(queryParameters: query);
   }
 
-  Map<String, String> get _headers => {
-        'x-api-key': _s.apiKey,
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
+  Map<String, String> get _headers => {'x-api-key': _s.apiKey, 'Content-Type': 'application/json', 'Accept': 'application/json'};
 
   Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
     http.Response res;
@@ -71,13 +67,12 @@ class ApiClient {
   }
 
   Future<OrderList> listOrders({String? q, OrderStatus? status}) async {
-    final j = await _send(() => _http.get(
-          _uri('app/orders/list', {
-            if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
-            if (status != null) 'status': status.api,
-          }),
-          headers: _headers,
-        ));
+    final j = await _send(
+      () => _http.get(
+        _uri('app/orders/list', {if (q != null && q.trim().isNotEmpty) 'q': q.trim(), if (status != null) 'status': status.api}),
+        headers: _headers,
+      ),
+    );
     return OrderList.fromJson(j);
   }
 
@@ -92,22 +87,22 @@ class ApiClient {
   }
 
   Future<OrderDetail> setStatus(String id, OrderStatus status, {String? note}) async {
-    final j = await _send(() => _http.post(
-          _uri('app/orders/status'),
-          headers: _headers,
-          body: jsonEncode({'id': id, 'status': status.api, 'note': note}),
-        ));
+    final j = await _send(
+      () => _http.post(_uri('app/orders/status'), headers: _headers, body: jsonEncode({'id': id, 'status': status.api, 'note': note})),
+    );
     return OrderDetail.fromJson(j);
   }
 
   /// Sube un archivo directo al almacenamiento privado (URL prefirmada) y
   /// luego lo registra en el pedido. Devuelve el pedido actualizado.
   Future<OrderDetail> uploadFile(String orderId, OrderFileKind kind, Uint8List bytes, {String? signerName}) async {
-    final slot = await _send(() => _http.post(
-          _uri('app/files/upload-url'),
-          headers: _headers,
-          body: jsonEncode({'orderId': orderId, 'kind': kind.api, 'sizeBytes': bytes.length}),
-        ));
+    final slot = await _send(
+      () => _http.post(
+        _uri('app/files/upload-url'),
+        headers: _headers,
+        body: jsonEncode({'orderId': orderId, 'kind': kind.api, 'sizeBytes': bytes.length}),
+      ),
+    );
     final headers = (slot['headers'] as Map<String, dynamic>).map((k, v) => MapEntry(k, v.toString()));
     http.Response put;
     try {
@@ -118,16 +113,13 @@ class ApiClient {
       throw ApiException('No se pudo subir el archivo. Revisa la conexión.');
     }
     if (put.statusCode >= 300) throw ApiException('El almacenamiento rechazó el archivo (${put.statusCode}).');
-    final j = await _send(() => _http.post(
-          _uri('app/files/attach'),
-          headers: _headers,
-          body: jsonEncode({
-            'orderId': orderId,
-            'kind': kind.api,
-            'storageFilename': slot['storageFilename'],
-            'signerName': ?signerName,
-          }),
-        ));
+    final j = await _send(
+      () => _http.post(
+        _uri('app/files/attach'),
+        headers: _headers,
+        body: jsonEncode({'orderId': orderId, 'kind': kind.api, 'storageFilename': slot['storageFilename'], 'signerName': ?signerName}),
+      ),
+    );
     return OrderDetail.fromJson(j);
   }
 

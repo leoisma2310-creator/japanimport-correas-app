@@ -38,15 +38,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   AppSettings get _current => _initial.copyWith(
-        serverUrl: _server.text,
-        apiKey: _key.text,
-        storeName: _store.text.trim().isEmpty ? 'JapanImport' : _store.text.trim(),
-        storeAddress: _address.text.trim(),
-        storePhone: _phone.text.trim(),
-        storeEmail: _email.text.trim(),
-        countryCode: _cc.text.trim().isEmpty ? '52' : _cc.text.trim(),
-        terms: _terms.text.trim().isEmpty ? AppSettings.defaultTerms : _terms.text.trim(),
-      );
+    serverUrl: _server.text,
+    apiKey: _key.text,
+    storeName: _store.text.trim().isEmpty ? 'JapanImport' : _store.text.trim(),
+    storeAddress: _address.text.trim(),
+    storePhone: _phone.text.trim(),
+    storeEmail: _email.text.trim(),
+    countryCode: _cc.text.trim().isEmpty ? '52' : _cc.text.trim(),
+    terms: _terms.text.trim().isEmpty ? AppSettings.defaultTerms : _terms.text.trim(),
+  );
 
   Future<void> _save({bool silent = false}) async {
     await AppScope.of(context).settings.save(_current);
@@ -84,7 +84,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Ajustes', style: AppText.display(context, size: 22)),
-        actions: [TextButton(onPressed: _save, child: const Text('Guardar')), const SizedBox(width: 8)],
+        actions: [
+          TextButton(onPressed: _save, child: const Text('Guardar')),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -137,20 +140,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(AppSpace.md - 4),
                     decoration: BoxDecoration(
                       color: _testOk == true ? context.colors.greenSoft : context.colors.errorSoft,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ExcludeSemantics(
-                          child: Icon(_testOk == true ? Icons.check_circle : Icons.error_outline,
-                              color: _testOk == true ? context.colors.green : context.colors.error),
+                          child: Icon(
+                            _testOk == true ? Icons.check_circle : Icons.error_outline,
+                            color: _testOk == true ? context.colors.green : context.colors.error,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             _testResult!,
-                            style: TextStyle(color: _testOk == true ? context.colors.green : context.colors.error, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: _testOk == true ? context.colors.green : context.colors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -161,15 +169,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               const SectionLabel('Datos de la tienda (salen en el PDF)'),
               const SizedBox(height: 14),
-              TextField(controller: _store, decoration: const InputDecoration(labelText: 'Nombre comercial')),
+              TextField(
+                controller: _store,
+                decoration: const InputDecoration(labelText: 'Nombre comercial'),
+              ),
               const SizedBox(height: 16),
-              TextField(controller: _address, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Dirección')),
+              TextField(
+                controller: _address,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Dirección'),
+              ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Expanded(child: TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Teléfono'))),
+                  Expanded(
+                    child: TextField(
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(labelText: 'Teléfono'),
+                    ),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Correo'))),
+                  Expanded(
+                    child: TextField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(labelText: 'Correo'),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),

@@ -91,7 +91,7 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             decoration: BoxDecoration(
-              color: context.colors.paper,
+              color: context.colors.surface,
               border: Border(top: BorderSide(color: context.colors.line)),
             ),
             child: FilledButton.icon(
@@ -109,6 +109,7 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
                 const SectionLabel('Lo que se entrega'),
+                const SizedBox(height: 10),
                 SpecTable(
                   [
                     ('Cliente', o.customerName),

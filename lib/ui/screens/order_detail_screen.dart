@@ -124,7 +124,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final d = _detail;
     return Scaffold(
       appBar: AppBar(
-        title: Text(d?.order.folio ?? 'Pedido', style: AppText.mono(context, size: 20, weight: FontWeight.w600)),
+        title: Text(d?.order.folio ?? 'Pedido', style: AppText.mono(context, size: 19, weight: FontWeight.w800)),
         actions: [
           if (d != null && d.order.status.isOpen)
             PopupMenuButton<OrderStatus>(
@@ -178,7 +178,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     child: Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-        color: context.colors.paper,
+        color: context.colors.surface,
         border: Border(top: BorderSide(color: context.colors.line)),
       ),
       child: FilledButton.icon(
@@ -199,50 +199,70 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        Row(
-          children: [
-            StatusPill(o.status),
-            const SizedBox(width: 10),
-            Text('${o.kind.label} · ${Fmt.short(o.createdAt)}', style: TextStyle(color: context.colors.muted)),
-          ],
-        ),
-        const SizedBox(height: AppSpace.sm),
-        Text(o.customerName, style: AppText.display(context, size: 30)),
-        const SizedBox(height: AppSpace.xs),
-        Text(Fmt.phone(o.customerPhone), style: AppText.mono(context, size: 15, color: context.colors.muted)),
-        const SizedBox(height: AppSpace.md - 4),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => WhatsAppService.openChat(
-                  o.customerPhone,
-                  'Hola ${o.firstName}, te escribimos de ${AppScope.of(context).settings.value.storeName} sobre tu correa (folio ${o.folio}).',
-                ),
-                icon: const Icon(Icons.chat_outlined),
-                label: const Text('WhatsApp'),
+        AppCard(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  StatusPill(o.status),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      '${o.kind.label} · ${Fmt.short(o.createdAt)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: context.colors.muted, fontSize: 14),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: AppSpace.md - 4),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => launchUrl(Uri(scheme: 'tel', path: o.customerPhone)),
-                icon: const Icon(Icons.call_outlined),
-                label: const Text('Llamar'),
+              const SizedBox(height: 12),
+              Text(o.customerName, style: AppText.display(context, size: 26)),
+              const SizedBox(height: AppSpace.xs),
+              Text(
+                Fmt.phone(o.customerPhone),
+                style: AppText.mono(context, size: 15, weight: FontWeight.w500, color: context.colors.muted),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpace.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => WhatsAppService.openChat(
+                        o.customerPhone,
+                        'Hola ${o.firstName}, te escribimos de ${AppScope.of(context).settings.value.storeName} sobre tu correa (folio ${o.folio}).',
+                      ),
+                      icon: const Icon(Icons.chat_outlined),
+                      label: const Text('WhatsApp'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.md - 4),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => launchUrl(Uri(scheme: 'tel', path: o.customerPhone)),
+                      icon: const Icon(Icons.call_outlined),
+                      label: const Text('Llamar'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpace.lg),
         _tracker(o),
-        const SizedBox(height: AppSpace.section),
+        const SizedBox(height: AppSpace.lg),
         const SectionLabel('Reloj'),
+        const SizedBox(height: 10),
         SpecTable(
           [('Marca', o.watchBrand), ('Modelo', o.watchModel ?? '—'), ('Referencia', o.watchReference ?? '—')],
           monoKeys: const {'Referencia'},
         ),
         const SizedBox(height: 24),
         const SectionLabel('Correa'),
+        const SizedBox(height: 10),
         SpecTable(
           [
             ('Material', o.strapMaterial),
@@ -261,6 +281,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
         const SizedBox(height: 24),
         const SectionLabel('Importe'),
+        const SizedBox(height: 10),
         SpecTable(
           [
             ('Precio', Fmt.money(o.price, o.currency)),
@@ -283,11 +304,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
         const SizedBox(height: 24),
         const SectionLabel('Comprobantes PDF'),
-        const SizedBox(height: 12),
-        _pdfRow('Pedido', o.hasConfirmPdf, ReceiptKind.confirm),
-        if (o.hasDeliveryPdf) _pdfRow('Entrega', true, ReceiptKind.delivery),
+        const SizedBox(height: 10),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+          child: Column(
+            children: [
+              _pdfRow('Pedido', o.hasConfirmPdf, ReceiptKind.confirm, last: !o.hasDeliveryPdf),
+              if (o.hasDeliveryPdf) _pdfRow('Entrega', true, ReceiptKind.delivery, last: true),
+            ],
+          ),
+        ),
         if (o.hasConfirmPdf) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: () {
               final s = AppScope.of(context).settings.value;
@@ -300,23 +328,61 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ],
         const SizedBox(height: 28),
         const SectionLabel('Historial'),
-        for (final e in d.events)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: context.colors.line)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 130,
-                  child: Text(Fmt.dateTime(e.createdAt), style: AppText.mono(context, size: 12, color: context.colors.muted)),
+        const SizedBox(height: 10),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Column(
+            children: [
+              for (var i = 0; i < d.events.length; i++)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Línea de tiempo: punto y trazo hacia el siguiente evento.
+                      SizedBox(
+                        width: 20,
+                        child: Column(
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.only(top: 4),
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i == 0 ? context.colors.green : context.colors.card,
+                                border: Border.all(color: i == 0 ? context.colors.green : context.colors.control, width: 1.5),
+                              ),
+                            ),
+                            if (i < d.events.length - 1) Expanded(child: Container(width: 1.5, color: context.colors.line)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${d.events[i].event}${d.events[i].actor != null ? ' · ${d.events[i].actor}' : ''}',
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                Fmt.dateTime(d.events[i].createdAt),
+                                style: AppText.mono(context, size: 12, weight: FontWeight.w500, color: context.colors.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Expanded(child: Text('${e.event}${e.actor != null ? ' · ${e.actor}' : ''}', style: const TextStyle(fontSize: 14))),
-              ],
-            ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -336,7 +402,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (o.status == OrderStatus.cancelado) {
       return Container(
         padding: const EdgeInsets.all(AppSpace.md),
-        decoration: BoxDecoration(color: context.colors.mutedBg, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: context.colors.mutedBg, borderRadius: BorderRadius.circular(AppRadius.lg)),
         child: Row(
           children: [
             Icon(Icons.block, color: context.colors.muted),
@@ -352,75 +418,94 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionLabel('Avance'),
-        const SizedBox(height: AppSpace.md - 4),
-        Semantics(
-          label: 'Avance: paso ${current + 1} de ${_flow.length}, ${o.status.label}',
-          excludeSemantics: true,
-          child: Row(
+        const SizedBox(height: 10),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < _flow.length; i++)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          AnimatedContainer(
-                            duration: AppMotion.slow(context),
-                            width: 22,
-                            height: 22,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: i <= current ? context.colors.green : context.colors.card,
-                              border: Border.all(color: i <= current ? context.colors.green : context.colors.control, width: 1.5),
+              Semantics(
+                label: 'Avance: paso ${current + 1} de ${_flow.length}, ${o.status.label}',
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _flow.length; i++)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                AnimatedContainer(
+                                  duration: AppMotion.slow(context),
+                                  width: 26,
+                                  height: 26,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: i <= current ? context.colors.green : context.colors.card,
+                                    border: Border.all(color: i <= current ? context.colors.green : context.colors.control, width: 1.5),
+                                  ),
+                                  child: i < current || (i == current && o.status == OrderStatus.entregado)
+                                      ? Icon(Icons.check, size: 14, color: context.colors.onGreen)
+                                      : (i == current
+                                            ? Container(
+                                                width: 8,
+                                                height: 8,
+                                                decoration: BoxDecoration(color: context.colors.onGreen, shape: BoxShape.circle),
+                                              )
+                                            : null),
+                                ),
+                                if (i < _flow.length - 1)
+                                  Expanded(
+                                    child: Container(
+                                      height: 3,
+                                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                                      decoration: BoxDecoration(
+                                        color: i < current ? context.colors.green : context.colors.line,
+                                        borderRadius: BorderRadius.circular(99),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                            child: i < current || (i == current && o.status == OrderStatus.entregado)
-                                ? Icon(Icons.check, size: 14, color: context.colors.onGreen)
-                                : (i == current
-                                      ? Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(color: context.colors.onGreen, shape: BoxShape.circle),
-                                        )
-                                      : null),
-                          ),
-                          if (i < _flow.length - 1)
-                            Expanded(child: Container(height: 2, color: i < current ? context.colors.green : context.colors.line)),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        _flowShort[i],
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: i == current ? FontWeight.w700 : FontWeight.w400,
-                          color: i <= current ? context.colors.ink : context.colors.muted,
+                            const SizedBox(height: 8),
+                            Text(
+                              _flowShort[i],
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: i == current ? FontWeight.w700 : FontWeight.w400,
+                                color: i <= current ? context.colors.ink : context.colors.muted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
+              ),
+              if (next != null) ...[
+                const SizedBox(height: AppSpace.md),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _setStatus(next),
+                  icon: Icon(next == OrderStatus.listo ? Icons.inventory_outlined : Icons.construction_outlined),
+                  label: Text(next == OrderStatus.listo ? 'Marcar lista para entrega' : 'Marcar en proceso'),
+                ),
+              ],
             ],
           ),
         ),
-        if (next != null) ...[
-          const SizedBox(height: AppSpace.md),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _setStatus(next),
-            icon: Icon(next == OrderStatus.listo ? Icons.inventory_outlined : Icons.construction_outlined),
-            label: Text(next == OrderStatus.listo ? 'Marcar lista para entrega' : 'Marcar en proceso'),
-          ),
-        ],
       ],
     );
   }
 
   Widget _sig(String title, String? url, String? name, DateTime? at, {String empty = 'Sin firma'}) => Container(
+    clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       border: Border.all(color: context.colors.line),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       color: PaperColors.paper,
+      boxShadow: AppDepth.soft(context),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -445,7 +530,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
           decoration: BoxDecoration(
             color: context.colors.surface,
             border: Border(top: BorderSide(color: context.colors.line)),
@@ -453,7 +538,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title.toUpperCase(), style: AppText.label(context, size: 10)),
+              Text(title, style: AppText.label(context, size: 12)),
               Text(
                 name ?? '—',
                 maxLines: 1,
@@ -468,16 +553,31 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     ),
   );
 
-  Widget _pdfRow(String label, bool available, ReceiptKind kind) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: context.colors.line)),
-    ),
+  Widget _pdfRow(String label, bool available, ReceiptKind kind, {bool last = false}) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    decoration: last
+        ? null
+        : BoxDecoration(
+            border: Border(bottom: BorderSide(color: context.colors.line)),
+          ),
     child: Row(
       children: [
-        Icon(Icons.picture_as_pdf_outlined, color: context.colors.green),
-        const SizedBox(width: 10),
-        Expanded(child: Text(available ? 'Comprobante de ${label.toLowerCase()}' : 'Comprobante de ${label.toLowerCase()} (no generado)')),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: context.colors.greenSoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: Icon(Icons.picture_as_pdf_outlined, color: context.colors.green, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Comprobante de ${label.toLowerCase()}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(available ? 'PDF listo' : 'Aún no generado', style: TextStyle(color: context.colors.muted, fontSize: 13)),
+            ],
+          ),
+        ),
         IconButton(
           tooltip: 'Ver',
           onPressed: available && !_busy ? () => _pdf(kind, share: false) : null,

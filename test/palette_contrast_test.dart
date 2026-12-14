@@ -38,6 +38,18 @@ void main() {
         expect(_contrast(p.control, p.paper), greaterThanOrEqualTo(3), reason: 'borde de control sobre fondo');
         expect(_contrast(p.control, p.card), greaterThanOrEqualTo(3), reason: 'borde de control sobre tarjeta');
       });
+
+      test('pastillas de estado, mosaicos y datos sobre fondo tenue', () {
+        // Mismo tinte que StatusPill.tint: el color del estado diluido sobre la tarjeta.
+        final alpha = identical(p, AppPalette.dark) ? 0.18 : 0.12;
+        for (final (token, c) in [('info', p.info), ('warning', p.warning), ('green', p.green), ('muted', p.muted)]) {
+          final bg = Color.alphaBlend(c.withValues(alpha: alpha), p.card);
+          expect(_contrast(c, bg), greaterThanOrEqualTo(4.5), reason: 'estado $token en su pastilla');
+        }
+        expect(_contrast(p.green, p.greenSoft), greaterThanOrEqualTo(3), reason: 'ícono verde en su círculo');
+        expect(_contrast(p.ink, p.mutedBg), greaterThanOrEqualTo(4.5), reason: 'dato en etiqueta gris');
+        expect(_contrast(p.muted, p.mutedBg), greaterThanOrEqualTo(4.5), reason: 'texto secundario en etiqueta gris');
+      });
     });
   }
 }

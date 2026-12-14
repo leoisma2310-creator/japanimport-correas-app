@@ -46,17 +46,16 @@ class AppSettings {
     String? storeEmail,
     String? countryCode,
     String? terms,
-  }) =>
-      AppSettings(
-        serverUrl: serverUrl ?? this.serverUrl,
-        apiKey: apiKey ?? this.apiKey,
-        storeName: storeName ?? this.storeName,
-        storeAddress: storeAddress ?? this.storeAddress,
-        storePhone: storePhone ?? this.storePhone,
-        storeEmail: storeEmail ?? this.storeEmail,
-        countryCode: countryCode ?? this.countryCode,
-        terms: terms ?? this.terms,
-      );
+  }) => AppSettings(
+    serverUrl: serverUrl ?? this.serverUrl,
+    apiKey: apiKey ?? this.apiKey,
+    storeName: storeName ?? this.storeName,
+    storeAddress: storeAddress ?? this.storeAddress,
+    storePhone: storePhone ?? this.storePhone,
+    storeEmail: storeEmail ?? this.storeEmail,
+    countryCode: countryCode ?? this.countryCode,
+    terms: terms ?? this.terms,
+  );
 
   static const defaultTerms =
       '1. El anticipo confirma el pedido; si la correa se solicita al proveedor, el anticipo no es reembolsable. '

@@ -31,12 +31,7 @@ class OrderFlow {
     await api.uploadFile(order.id, OrderFileKind.confirmSignature, signaturePng);
 
     onStep('Generando el PDF…');
-    final pdf = await PdfService.build(
-      kind: ReceiptKind.confirm,
-      order: order,
-      store: settings,
-      confirmSignature: signaturePng,
-    );
+    final pdf = await PdfService.build(kind: ReceiptKind.confirm, order: order, store: settings, confirmSignature: signaturePng);
 
     onStep('Subiendo el comprobante…');
     final detail = await api.uploadFile(order.id, OrderFileKind.confirmPdf, pdf);

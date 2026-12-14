@@ -80,30 +80,31 @@ class _HomeScreenState extends State<HomeScreen> {
     final settings = AppScope.of(context).settings.value;
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 72,
+        toolbarHeight: 84,
+        titleSpacing: 20,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(settings.storeName.toUpperCase(), style: AppText.label(context, color: context.colors.green, size: 11)),
+            Text(settings.storeName, style: AppText.label(context, color: context.colors.green, size: 13)),
             const SizedBox(height: 2),
-            Text('Correas', style: AppText.display(context, size: 28)),
+            Text('Pedidos de correas', style: AppText.display(context, size: 26)),
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: 'Ajustes',
-            icon: const Icon(Icons.tune),
-            onPressed: () => _open(const SettingsScreen()),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton.filledTonal(
+              tooltip: 'Ajustes',
+              style: IconButton.styleFrom(
+                backgroundColor: context.colors.card,
+                foregroundColor: context.colors.ink,
+                side: BorderSide(color: context.colors.line),
+              ),
+              icon: const Icon(Icons.tune),
+              onPressed: () => _open(const SettingsScreen()),
+            ),
           ),
-          const SizedBox(width: 8),
         ],
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(2),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Divider(color: context.colors.ink, thickness: 2, height: 2),
-          ),
-        ),
       ),
       floatingActionButton: settings.isConfigured
           ? FloatingActionButton.extended(
@@ -117,7 +118,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: EmptyState(
                 icon: Icons.cloud_sync_outlined,
                 title: 'Conecta la app con la nube',
-                message: 'Pega la dirección del servidor y la llave de este equipo. Las llaves se crean en el panel web, '
+                message:
+                    'Pega la dirección del servidor y la llave de este equipo. Las llaves se crean en el panel web, '
                     'pestaña «Dispositivos».',
                 action: FilledButton.icon(
                   onPressed: () => _open(const SettingsScreen()),
@@ -135,13 +137,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   SliverToBoxAdapter(child: _summary()),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                       child: TextField(
                         controller: _search,
                         onChanged: _onSearch,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
-                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(99),
+                            borderSide: BorderSide(color: context.colors.control),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(99),
+                            borderSide: BorderSide(color: context.colors.control),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(99),
+                            borderSide: BorderSide(color: context.colors.green, width: 2),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                          prefixIcon: const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.search)),
                           hintText: 'Folio, cliente, teléfono o marca',
                           suffixIcon: _search.text.isEmpty
                               ? null
@@ -161,8 +176,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Recarga con datos en pantalla: barra fina en lugar de borrar la lista.
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: 3,
-                      child: _loading && _data != null ? const LinearProgressIndicator(minHeight: 3) : null,
+                      height: 12,
+                      child: _loading && _data != null
+                          ? const Padding(
+                              padding: EdgeInsets.fromLTRB(24, 6, 24, 3),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.all(Radius.circular(99)),
+                                child: LinearProgressIndicator(minHeight: 3),
+                              ),
+                            )
+                          : null,
                     ),
                   ),
                   if (_loading && _data == null)
@@ -197,12 +220,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     )
                   else if (_data != null)
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
                       sliver: SliverList.builder(
                         itemCount: _data!.orders.length,
-                        itemBuilder: (_, i) => _OrderTile(
-                          order: _data!.orders[i],
-                          onTap: () => _open(OrderDetailScreen(orderId: _data!.orders[i].id)),
+                        itemBuilder: (_, i) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _OrderTile(
+                            order: _data!.orders[i],
+                            onTap: () => _open(OrderDetailScreen(orderId: _data!.orders[i].id)),
+                          ),
                         ),
                       ),
                     ),
@@ -214,59 +240,88 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _summary() {
     final s = _data?.summary;
-    Widget tile(String label, int? n, OrderStatus? st) {
+    Widget tile(String label, int? n, OrderStatus? st, IconData icon) {
       final active = _filter == st;
-      return Semantics(
-        button: true,
-        selected: active,
-        label: 'Filtrar: $label, ${n ?? 0} pedidos',
-        excludeSemantics: true,
-        child: InkWell(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          setState(() => _filter = (active && st != null) ? null : st);
-          _load();
-        },
-        child: AnimatedContainer(
-          duration: AppMotion.fast(context),
-          width: 124,
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-          decoration: BoxDecoration(
-            border: Border(
-              right: BorderSide(color: context.colors.line),
-              bottom: BorderSide(color: active ? context.colors.green : Colors.transparent, width: 2),
+      final c = context.colors;
+      final fg = active ? c.onGreen : c.ink;
+      return Padding(
+        padding: const EdgeInsets.only(right: 10),
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: 'Filtrar: $label, ${n ?? 0} pedidos',
+          excludeSemantics: true,
+          child: AnimatedContainer(
+            duration: AppMotion.base(context),
+            curve: Curves.easeOutCubic,
+            width: 128,
+            decoration: AppDepth.card(context, color: active ? c.green : c.card),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _filter = (active && st != null) ? null : st);
+                  _load();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: active ? c.onGreen.withValues(alpha: 0.16) : c.greenSoft,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Icon(icon, size: 19, color: active ? c.onGreen : c.green),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        n?.toString() ?? '–',
+                        style: AppText.mono(context, size: 26, weight: FontWeight.w800, color: fg),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.label(context, color: active ? c.onGreen : c.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label.toUpperCase(),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.label(context, color: active ? context.colors.green : context.colors.muted)),
-              const SizedBox(height: AppSpace.xs),
-              Text(n?.toString() ?? '·', style: AppText.mono(context, size: 26, weight: FontWeight.w500, color: active ? context.colors.green : context.colors.ink)),
-            ],
-          ),
-        ),
         ),
       );
     }
 
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.line))),
-      // Sin altura fija: toma la del contenido, que cambia según las métricas
-      // de la fuente en cada plataforma y el tamaño de letra del teléfono.
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              tile('Todos', _data?.total, null),
-              for (final st in OrderStatus.values) tile(st.label, s?[st], st),
-            ],
-          ),
+    IconData iconOf(OrderStatus st) => switch (st) {
+      OrderStatus.confirmado => Icons.assignment_turned_in_outlined,
+      OrderStatus.enProceso => Icons.handyman_outlined,
+      OrderStatus.listo => Icons.check_circle_outline,
+      OrderStatus.entregado => Icons.inventory_2_outlined,
+      OrderStatus.cancelado => Icons.block_outlined,
+    };
+
+    // Sin altura fija: toma la del contenido, que cambia según la fuente de
+    // cada plataforma y el tamaño de letra del teléfono.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            tile('Todos', _data?.total, null, Icons.view_agenda_outlined),
+            for (final st in OrderStatus.values) tile(st.label, s?[st], st, iconOf(st)),
+          ],
         ),
       ),
     );
@@ -280,90 +335,105 @@ class _OrderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final ready = order.status == OrderStatus.listo;
     final owes = (order.balance ?? 0) > 0 && order.status.isOpen;
     final eta = order.status.isOpen && order.estimatedDate != null ? Fmt.short(DateTime.tryParse(order.estimatedDate!)) : null;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.line))),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Filete verde: lista para entregar (además del texto del estado).
-              Container(width: 3, color: ready ? context.colors.green : Colors.transparent),
-              SizedBox(width: ready ? 12 : 0),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-                  child: Row(
+    final radius = BorderRadius.circular(AppRadius.lg);
+    return DecoratedBox(
+      // Lista para entregar: borde verde además del texto del estado.
+      decoration: AppDepth.card(context).copyWith(border: ready ? Border.all(color: c.green, width: 1.5) : AppDepth.edge(context)),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 4,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(order.folio, style: AppText.mono(context, size: 14, color: context.colors.muted)),
-                                StatusPill(order.status),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(order.customerName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${order.watchLabel} · ${order.strapSummary}',
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${order.folio}  ·  ${Fmt.short(order.createdAt)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: context.colors.muted, fontSize: 14),
+                              style: AppText.mono(context, size: 13, weight: FontWeight.w600, color: c.muted),
                             ),
-                            if (eta != null) ...[
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  ExcludeSemantics(child: Icon(Icons.event_outlined, size: 16, color: context.colors.muted)),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text('Entrega estimada: $eta',
-                                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: context.colors.muted, fontSize: 13)),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(Fmt.short(order.createdAt), style: TextStyle(color: context.colors.muted, fontSize: 13)),
-                          if (owes) ...[
-                            const SizedBox(height: 10),
-                            Text('SALDO', style: AppText.label(context)),
-                            Text(Fmt.money(order.balance, '').trim(), style: AppText.mono(context, size: 15, weight: FontWeight.w600)),
-                          ],
+                          ),
+                          const SizedBox(width: 8),
+                          StatusPill(order.status),
                         ],
                       ),
-                      const SizedBox(width: 4),
-                      ExcludeSemantics(
-                        child: Padding(
-                          padding: EdgeInsets.only(top: 2),
-                          child: Icon(Icons.chevron_right, color: context.colors.hint),
-                        ),
+                      const SizedBox(height: 10),
+                      Text(order.customerName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${order.watchLabel} · ${order.strapSummary}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: c.muted, fontSize: 14),
                       ),
+                      if (eta != null || owes) ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            if (eta != null)
+                              Flexible(
+                                child: _Chip(icon: Icons.event_outlined, text: 'Entrega $eta'),
+                              ),
+                            if (eta != null && owes) const SizedBox(width: 8),
+                            if (owes)
+                              _Chip(icon: Icons.payments_outlined, text: 'Saldo ${Fmt.money(order.balance, '').trim()}', strong: true),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 4),
+                ExcludeSemantics(child: Icon(Icons.chevron_right, color: c.hint)),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Dato corto en la tarjeta del pedido (fecha de entrega, saldo).
+class _Chip extends StatelessWidget {
+  const _Chip({required this.icon, required this.text, this.strong = false});
+  final IconData icon;
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: c.mutedBg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(child: Icon(icon, size: 15, color: c.muted)),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: strong ? AppText.mono(context, size: 13, weight: FontWeight.w700) : TextStyle(color: c.ink, fontSize: 13),
+            ),
+          ),
+        ],
       ),
     );
   }

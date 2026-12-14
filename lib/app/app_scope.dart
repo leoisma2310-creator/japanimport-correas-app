@@ -6,9 +6,7 @@ import 'settings.dart';
 /// Da acceso a los ajustes y a la API desde cualquier pantalla:
 /// `AppScope.of(context).api`.
 class AppScope extends InheritedNotifier<SettingsStore> {
-  AppScope({super.key, required SettingsStore settings, required super.child})
-      : api = ApiClient(settings),
-        super(notifier: settings);
+  AppScope({super.key, required SettingsStore settings, required super.child}) : api = ApiClient(settings), super(notifier: settings);
 
   final ApiClient api;
 
