@@ -1,16 +1,19 @@
 import 'package:flutter/widgets.dart';
 
 import '../data/api_client.dart';
+import 'session.dart';
 import 'settings.dart';
 
-/// Da acceso a los ajustes y a la API desde cualquier pantalla:
-/// `AppScope.of(context).api`.
-class AppScope extends InheritedNotifier<SettingsStore> {
-  AppScope({super.key, required SettingsStore settings, required super.child}) : api = ApiClient(settings), super(notifier: settings);
+/// Da acceso a los ajustes, la sesión y la API desde cualquier pantalla:
+/// `AppScope.of(context).api`. Las pantallas se reconstruyen cuando cambian
+/// los ajustes o la sesión.
+class AppScope extends InheritedNotifier<Listenable> {
+  AppScope({super.key, required this.settings, required this.session, required this.api, required super.child})
+    : super(notifier: Listenable.merge([settings, session]));
 
+  final SettingsStore settings;
+  final SessionStore session;
   final ApiClient api;
-
-  SettingsStore get settings => notifier!;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

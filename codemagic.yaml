@@ -10,10 +10,8 @@
 # Antes de la primera compilación, en Codemagic:
 #   1. App → Environment variables: crea el grupo «backend» con
 #        API_BASE_URL  dirección del servidor Floot (https://…floot.app)
-#        API_KEY       llave del dispositivo (jik_…), marcada como «Secret».
-#        DEMO_API_KEY  opcional, «Secret»: llave solo para el simulador.
-#      Las llaves pueden quedar vacías: entonces cada teléfono pega la suya
-#      en Ajustes, que es lo recomendable si varios equipos usan la app.
+#      La app ya no usa llaves de dispositivo: cada persona entra con su
+#      cuenta (correo y contraseña). API_KEY y DEMO_API_KEY ya no hacen falta.
 #   2. Solo para ios-testflight: Teams → Integrations → Developer Portal,
 #      conecta una llave de API de App Store Connect con el nombre exacto
 #      «JapanImport ASC».
@@ -61,8 +59,7 @@ workflows:
           flutter build ipa --release \
             --build-number="$BUILD_NUMBER" \
             --export-options-plist=/Users/builder/export_options.plist \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=API_KEY="$API_KEY"
+            --dart-define=API_BASE_URL="$API_BASE_URL"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -91,11 +88,9 @@ workflows:
       - name: Compilar para el simulador
         script: |
           # El simulador solo acepta compilaciones de depuración. Este archivo se
-          # sube a un servicio externo, así que nunca lleva API_KEY: solo
-          # DEMO_API_KEY (una llave aparte, fácil de revocar) o ninguna.
+          # sube a un servicio externo: no lleva llaves ni contraseñas.
           flutter build ios --simulator --debug \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=API_KEY="${DEMO_API_KEY:-}"
+            --dart-define=API_BASE_URL="$API_BASE_URL"
       - name: Empaquetar para Appetize
         script: |
           cd build/ios/iphonesimulator
@@ -124,8 +119,7 @@ workflows:
         script: |
           flutter build ios --release --no-codesign \
             --build-number="$BUILD_NUMBER" \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=API_KEY="$API_KEY"
+            --dart-define=API_BASE_URL="$API_BASE_URL"
       - name: Empaquetar IPA
         script: |
           # Un .ipa es un zip con la app dentro de una carpeta «Payload».
@@ -155,7 +149,6 @@ workflows:
         script: |
           flutter build apk --release \
             --build-number="$BUILD_NUMBER" \
-            --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=API_KEY="$API_KEY"
+            --dart-define=API_BASE_URL="$API_BASE_URL"
     artifacts:
       - build/app/outputs/flutter-apk/app-release.apk

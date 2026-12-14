@@ -103,7 +103,7 @@ class _SignatureBoxState extends State<SignatureBox> {
             height: widget.height,
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: empty ? context.colors.control : context.colors.green, width: empty ? 1 : 2),
+              border: Border.all(color: empty ? context.colors.control : context.colors.gold, width: empty ? 1 : 2),
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Stack(
@@ -150,7 +150,7 @@ class _SignatureBoxState extends State<SignatureBox> {
               child: Icon(
                 empty ? Icons.draw_outlined : Icons.check_circle,
                 size: 18,
-                color: empty ? context.colors.muted : context.colors.green,
+                color: empty ? context.colors.muted : context.colors.gold,
               ),
             ),
             const SizedBox(width: 6),
@@ -159,7 +159,7 @@ class _SignatureBoxState extends State<SignatureBox> {
                 empty ? widget.caption : 'Firmado · ${widget.caption}',
                 style: TextStyle(
                   fontSize: 14,
-                  color: empty ? context.colors.muted : context.colors.green,
+                  color: empty ? context.colors.muted : context.colors.gold,
                   fontWeight: empty ? null : FontWeight.w600,
                 ),
               ),

@@ -110,11 +110,15 @@ class StatusPill extends StatelessWidget {
   const StatusPill(this.status, {super.key});
   final OrderStatus status;
 
-  Color _color(BuildContext context) => switch (status) {
-    OrderStatus.confirmado => context.colors.info,
+  Color _color(BuildContext context) => colorOf(context, status);
+
+  static Color colorOf(BuildContext context, OrderStatus status) => switch (status) {
+    OrderStatus.recibida => context.colors.info,
+    OrderStatus.confirmado => context.colors.gold,
     OrderStatus.enProceso => context.colors.warning,
-    OrderStatus.listo => context.colors.green,
-    OrderStatus.entregado => context.colors.green,
+    OrderStatus.enCamino => context.colors.violet,
+    OrderStatus.listo => context.colors.success,
+    OrderStatus.entregado => context.colors.success,
     OrderStatus.cancelado => context.colors.muted,
   };
 
@@ -128,8 +132,7 @@ class StatusPill extends StatelessWidget {
   }
 
   /// Fondo de la pastilla: el color del estado muy diluido sobre la tarjeta.
-  static Color tint(BuildContext context, Color c) =>
-      Color.alphaBlend(c.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.12), context.colors.card);
+  static Color tint(BuildContext context, Color c) => Color.alphaBlend(c.withValues(alpha: 0.18), context.colors.card);
 
   Widget _pill(BuildContext context, Color c, bool filled) {
     return Container(
@@ -292,8 +295,13 @@ class FieldError extends StatelessWidget {
 
 /// Resumen arriba del paso cuando faltan datos: dice cuántos y cuáles.
 class FormErrorBanner extends StatelessWidget {
-  const FormErrorBanner(this.problems, {super.key});
+  const FormErrorBanner(this.problems, {super.key}) : message = null;
+
+  /// Un solo aviso (p. ej. «Correo o contraseña incorrectos»).
+  const FormErrorBanner.message(String this.message, {super.key}) : problems = const [];
+
   final List<String> problems;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -319,10 +327,10 @@ class FormErrorBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    n == 1 ? 'Falta 1 dato para continuar' : 'Faltan $n datos para continuar',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: context.colors.ink, fontSize: 15),
+                    message ?? (n == 1 ? 'Falta 1 dato para continuar' : 'Faltan $n datos para continuar'),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: context.colors.ink, fontSize: 15, height: 1.35),
                   ),
-                  const SizedBox(height: AppSpace.xs),
+                  if (problems.isNotEmpty) const SizedBox(height: AppSpace.xs),
                   for (final p in problems)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
@@ -398,8 +406,8 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 72,
             height: 72,
-            decoration: BoxDecoration(color: context.colors.greenSoft, shape: BoxShape.circle),
-            child: Icon(icon, size: 32, color: context.colors.green),
+            decoration: BoxDecoration(color: context.colors.goldSoft, shape: BoxShape.circle),
+            child: Icon(icon, size: 32, color: context.colors.gold),
           ),
           const SizedBox(height: 18),
           Text(title, textAlign: TextAlign.center, style: AppText.display(context, size: 22)),
@@ -439,7 +447,7 @@ Future<T> runWithProgress<T>(BuildContext context, Future<T> Function(ValueNotif
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Row(
             children: [
-              SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.6, color: context.colors.green)),
+              SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.6, color: context.colors.gold)),
               const SizedBox(width: 18),
               Expanded(
                 child: ValueListenableBuilder<String>(

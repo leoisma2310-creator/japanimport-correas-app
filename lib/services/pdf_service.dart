@@ -125,7 +125,7 @@ class PdfService {
 
     final strapRows = <(String, String)>[
       ('Material', order.strapMaterial),
-      ('Ancho entre asas', '${Fmt.mm(order.lugWidthMm)} mm'),
+      ('Ancho entre asas', order.lugWidthMm == null ? 'Por medir' : '${Fmt.mm(order.lugWidthMm!)} mm'),
       if (order.buckleWidthMm != null) ('Ancho en hebilla', '${Fmt.mm(order.buckleWidthMm!)} mm'),
       if (order.strapLength != null) ('Largo', order.strapLength!),
       if (order.strapColor != null) ('Color', order.strapColor!),

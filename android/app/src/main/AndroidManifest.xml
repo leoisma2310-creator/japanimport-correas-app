@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Para hablar con el servidor (en depuración Flutter lo agrega solo; en release no). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="JapanImport Correas"
         android:name="${applicationName}"

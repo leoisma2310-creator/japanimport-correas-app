@@ -1,12 +1,45 @@
 # JapanImport · Correas (app iOS / Android)
 
-App de mostrador para **reservar o pedir correas de reloj**: captura los datos del
-cliente, la marca del reloj y las especificaciones de la correa, recoge la **firma
-para confirmar** y, al entregar, la **firma de recibido**. Con cada firma genera un
-**PDF** y lo envía al **WhatsApp del cliente**. Todo queda guardado en la nube.
+App para **reservar o pedir correas de reloj**, con dos caras:
+
+* **Clientes**: crean su cuenta, piden una correa desde casa (con foto del reloj) y
+  siguen el estado de su solicitud: Recibida → En pedido → En camino → Lista.
+* **Personal de la tienda** (administradores y empleados): panel con pendientes,
+  registro de **clientes presenciales**, pedidos a proveedores, clientes y reportes.
+  Captura los datos, recoge la **firma para confirmar** y, al entregar, la **firma de
+  recibido**. Con cada firma genera un **PDF** y lo envía al **WhatsApp del cliente**.
+
+Todo queda guardado en la nube.
+
+## Cuentas y roles
+
+| Rol | Qué ve | Cómo se crea |
+|---|---|---|
+| **Administrador** | todo, más *Personal* (crear, desactivar y restablecer cuentas) | el primero, en el panel web → pestaña *Personal*; los demás, desde la app |
+| **Empleado** | panel, solicitudes, pedidos, clientes presenciales, reportes | un administrador, en la app (*Más → Personal*) o en el panel web |
+| **Cliente** | sus solicitudes y su estado | se registra solo en la app (*Crear cuenta*) |
+
+Al crear una cuenta de personal se muestra una **contraseña temporal** (una sola vez);
+en el primer inicio de sesión la app obliga a cambiarla. Inicio de sesión con correo y
+contraseña; la sesión se guarda en el almacén seguro del teléfono.
+
+**Primer administrador:** abre el panel web → *Personal* → *Nueva cuenta* (rol
+administrador) → copia la contraseña temporal → entra en la app con ese correo → cambia
+la contraseña.
+
+### Solicitud en línea (cliente) → pedido
+
+1. El cliente envía la solicitud (marca, tipo de correa, ancho entre asas o «No la sé»,
+   color, foto). Queda **Recibida** con folio `CR-26-…` y origen *Cliente · En línea*.
+2. En el panel aparece en *Por revisar*. El personal abre la solicitud → **Completar datos
+   y confirmar** (precio, anticipo, fecha estimada, medida) → pasa a **Confirmado** y la app
+   ofrece avisar por WhatsApp.
+3. Botones de avance: *Marcar pedida al proveedor* → *Marcar en camino* → *Marcar lista
+   para entrega*. El cliente ve cada paso en su seguimiento.
+4. Entrega con firma de recibido y PDF, igual que un pedido de mostrador.
 
 ```
-┌──────────────────────┐      HTTPS + llave      ┌───────────────────────────────┐
+┌──────────────────────┐      HTTPS + sesión     ┌───────────────────────────────┐
 │  App Flutter         │ ──────────────────────▶ │  Backend Floot (nube)          │
 │  (iPad / Android)    │   /_api/app/*           │  · Postgres: pedidos, historial│
 │  · formulario 4 pasos│                         │  · Almacenamiento privado:     │
@@ -27,8 +60,9 @@ permisos. En su lugar, el **panel web exporta a Excel** cuando lo necesites
 
 * Panel web (solo tú y quien invites, con inicio de sesión Floot): pedidos, detalle con firmas,
   PDFs, cambio de estado, Excel y llaves de dispositivos.
-* Cada tablet/teléfono usa su **propia llave** (`jik_…`); en el servidor solo se guarda
-  su hash. Si un equipo se pierde, se revoca en el panel.
+* Cada persona entra con **su propia cuenta**. El servidor guarda la contraseña con
+  scrypt y solo el hash de cada sesión; si un teléfono se pierde, desactiva la cuenta
+  en *Personal* o restablece su contraseña.
 
 ## Flujo en la tienda
 
@@ -145,11 +179,9 @@ TestFlight, más abajo).
 3. Entra a **appetize.io**, crea una cuenta gratis → *Upload* → sube el `.zip`
    (plataforma iOS). Abre la app y elige un modelo de iPhone.
 
-Appetize es un servicio externo y su enlace lo puede abrir quien lo tenga. Por
-eso este flujo **nunca incluye `API_KEY`**: usa `DEMO_API_KEY` si la defines
-(crea en el panel web, pestaña *Dispositivos*, una llave llamada «Appetize»
-para poder revocarla sola) o ninguna, y entonces la pegas en **Ajustes** al
-abrir la sesión.
+Appetize es un servicio externo y su enlace lo puede abrir quien lo tenga. La
+compilación no lleva ninguna llave ni contraseña: para probar, crea una cuenta de
+cliente de prueba o una de empleado que luego desactives en *Personal*.
 
 ### Instalarla en tu iPhone sin cuenta de pago (Sideloadly)
 
@@ -180,9 +212,8 @@ caben máximo 3 apps instaladas así. Sirve para probar, no para la tienda.
      exacto **`JapanImport ASC`**.
    - *Add application* → elige el repositorio → tipo **Flutter App (via codemagic.yaml)**.
    - *Environment variables*: crea el grupo **`backend`** con `API_BASE_URL`
-     (la dirección del servidor) y, opcional, `API_KEY` marcada como **Secret**.
-     Si la dejas vacía, cada iPhone pega su propia llave en **Ajustes** (recomendado:
-     así puedes revocar un teléfono sin afectar a los demás).
+     (la dirección del servidor). Ya no hace falta `API_KEY`: cada persona entra con
+     su cuenta. Si quedaron `API_KEY` o `DEMO_API_KEY` de antes, puedes borrarlas.
    - *Start new build* → flujo **iOS · TestFlight**.
 5. **En el iPhone**: instala **TestFlight** de la App Store, acepta la invitación
    (App Store Connect → TestFlight → testers internos) e instala la app.
@@ -204,7 +235,11 @@ lib/
   services/pdf_service.dart comprobante PDF (carta)
   services/order_flow.dart  pasos: guardar → firma → PDF → subir
   services/whatsapp_service.dart  mensajes y apertura de WhatsApp
-  ui/screens/…              inicio, nueva correa, detalle, entrega, éxito, ajustes
+  app/session.dart          sesión del usuario (token en almacén seguro, rol)
+  ui/screens/auth/…         bienvenida, entrar, crear cuenta, cambiar contraseña
+  ui/screens/client/…       inicio del cliente, nueva solicitud, seguimiento
+  ui/screens/staff/…        panel, solicitudes, cliente presencial, clientes, reportes, personal
+  ui/screens/…              nueva correa, detalle, entrega, éxito, ajustes, perfil
   ui/widgets/…              firma, tablas de ficha, estado, selector de opciones
 ```
 
@@ -223,4 +258,9 @@ Proyecto «JapanImport · Pedidos de correas». Endpoints para la app:
 | POST | `/_api/app/files/attach` | registrar el archivo (la firma de recibido cierra el pedido) |
 | GET | `/_api/public/receipt?t=&doc=` | enlace del cliente al PDF |
 
-Todas las de `/app/` piden la cabecera `x-api-key`.
+Además: `auth/login`, `auth/register`, `auth/me`, `auth/logout`, `auth/password`;
+`me/orders`, `me/order`, `me/request` (cliente); `dashboard`, `customers/search`,
+`customers/create`, `orders/update`, `users/list|create|update` (personal).
+
+Las de `/app/` piden `Authorization: Bearer <sesión>` y revisan el rol en el servidor:
+un cliente solo ve sus propias solicitudes.

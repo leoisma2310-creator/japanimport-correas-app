@@ -8,11 +8,15 @@ import '../../data/catalog.dart';
 import '../../data/models.dart';
 import '../../services/order_flow.dart';
 import '../widgets/common.dart';
+import '../widgets/phone_field.dart';
 import '../widgets/signature_box.dart';
 import 'done_screen.dart';
 
 class NewOrderScreen extends StatefulWidget {
-  const NewOrderScreen({super.key});
+  const NewOrderScreen({super.key, this.customer});
+
+  /// Cliente elegido en «Registrar cliente presencial»: llena sus datos.
+  final Customer? customer;
 
   @override
   State<NewOrderScreen> createState() => _NewOrderScreenState();
@@ -45,7 +49,18 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_ccReady) {
-      _cc = TextEditingController(text: AppScope.of(context).settings.value.countryCode);
+      final defaultCc = AppScope.of(context).settings.value.countryCode;
+      final customer = widget.customer;
+      if (customer != null) {
+        final phone = PhoneValue.split(customer.phone, defaultCc);
+        _cc = TextEditingController(text: phone.countryCode);
+        _phone.text = phone.national;
+        _name.text = customer.name;
+        _email.text = customer.email ?? '';
+        _draft.customerId = customer.id;
+      } else {
+        _cc = TextEditingController(text: defaultCc);
+      }
       _ccReady = true;
     }
   }
@@ -280,7 +295,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                   _steps[_step],
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.label(context, color: context.colors.green).copyWith(fontWeight: FontWeight.w700),
+                  style: AppText.label(context, color: context.colors.gold).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -295,7 +310,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
                     curve: Curves.easeOutCubic,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: i <= _step ? context.colors.green : context.colors.mutedBg,
+                      color: i <= _step ? context.colors.gold : context.colors.mutedBg,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -590,7 +605,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
               ChoiceChip(
                 label: Text(
                   '${Fmt.mm(w)} mm',
-                  style: AppText.mono(context, size: 14, color: value == w ? context.colors.onGreen : context.colors.ink),
+                  style: AppText.mono(context, size: 14, color: value == w ? context.colors.onGold : context.colors.ink),
                 ),
                 selected: value == w,
                 showCheckmark: false,
@@ -661,7 +676,7 @@ class _NewOrderScreenState extends State<NewOrderScreen> {
             const Spacer(),
             Text(
               Fmt.money(_draft.balance),
-              style: AppText.mono(context, size: 18, weight: FontWeight.w600, color: context.colors.green),
+              style: AppText.mono(context, size: 18, weight: FontWeight.w600, color: context.colors.gold),
             ),
           ],
         ),

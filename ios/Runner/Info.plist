@@ -12,6 +12,10 @@
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>JapanImport Correas</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Para tomar una foto de tu reloj y de su correa y enviarla con tu solicitud.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Para elegir una foto de tu reloj y enviarla con tu solicitud.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleExecutable</key>

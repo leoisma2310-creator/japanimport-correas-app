@@ -1,10 +1,11 @@
-"""Genera el ícono de la app: un reloj a las 10:10 con su correa, en el verde
-de JapanImport.
+"""Genera el ícono de la app: un reloj a las 10:10 con su correa, dorado sobre
+negro (estilo de la app).
 
 Salida (assets/icon/):
-  icon.png             1024 px, fondo verde, sin transparencia (iOS y Android clásico)
+  icon.png             1024 px, fondo negro, sin transparencia (iOS y Android clásico)
   icon_foreground.png  capa frontal del ícono adaptable de Android (fondo transparente)
   icon_monochrome.png  silueta blanca para los íconos temáticos de Android 13+
+assets/brand/logo.png  el mismo reloj dorado con fondo transparente, para las pantallas
 
 Uso:  python tool/make_icon.py   y luego   dart run flutter_launcher_icons
 """
@@ -18,21 +19,21 @@ SIZE = 1024
 SS = 4  # sobremuestreo para bordes suaves
 OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "icon"
 
-GREEN_TOP = (39, 94, 70)
-GREEN_BOTTOM = (24, 64, 46)
-FACE = (20, 55, 40)
-CREAM = (241, 244, 238)
-MINT = (155, 211, 181)
+BG_TOP = (30, 29, 32)
+BG_BOTTOM = (6, 6, 7)
+FACE = (14, 14, 16)
+CREAM = (212, 175, 106)  # dorado de la app (#D4AF6A)
+MINT = (235, 211, 160)  # dorado claro del centro (#EBD3A0)
 
 
 def _gradient(size):
-    """Verde en diagonal: un poco más claro arriba a la izquierda."""
+    """Negro en diagonal: un poco más claro arriba a la izquierda."""
     img = Image.new("RGB", (size, size))
     px = img.load()
     for y in range(size):
         for x in range(size):
             t = (x + y) / (2 * (size - 1))
-            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(GREEN_TOP, GREEN_BOTTOM))
+            px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOTTOM))
     return img
 
 
@@ -99,6 +100,23 @@ def _render(background, scale, mono=False):
     return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+def _logo():
+    """Reloj dorado para las pantallas: la carátula queda del negro de la app."""
+    img = _render(False, 0.86)
+    box = img.getbbox()
+    img = img.crop(box)
+    # Las correas se desvanecen hacia los extremos en lugar de cortarse.
+    w, h = img.size
+    fade = Image.new("L", (1, h))
+    edge = round(h * 0.2)
+    for y in range(h):
+        d = min(y, h - 1 - y)
+        fade.putpixel((0, y), 255 if d >= edge else round(255 * (d / edge) ** 1.6))
+    alpha = Image.composite(img.getchannel("A"), Image.new("L", (w, h), 0), fade.resize((w, h)))
+    img.putalpha(alpha)
+    return img.resize((round(w / 2), round(h / 2)), Image.LANCZOS)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     _render(True, 0.86).convert("RGB").save(OUT / "icon.png")
@@ -107,7 +125,10 @@ def main():
     # que el ícono normal y el reloj cae dentro de la zona segura.
     _render(False, 0.86).save(OUT / "icon_foreground.png")
     _render(False, 0.86, mono=True).save(OUT / "icon_monochrome.png")
-    print("Íconos en", OUT)
+    brand = OUT.parent / "brand"
+    brand.mkdir(parents=True, exist_ok=True)
+    _logo().save(brand / "logo.png")
+    print("Íconos en", OUT, "y logotipo en", brand)
 
 
 if __name__ == "__main__":

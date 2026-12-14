@@ -3,26 +3,35 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/app_scope.dart';
-import '../../app/theme.dart';
-import '../../data/api_client.dart';
-import '../../data/models.dart';
-import '../widgets/common.dart';
-import 'new_order_screen.dart';
-import 'order_detail_screen.dart';
-import 'settings_screen.dart';
+import '../../../app/app_scope.dart';
+import '../../../app/theme.dart';
+import '../../../data/api_client.dart';
+import '../../../data/models.dart';
+import '../../widgets/common.dart';
+import '../order_detail_screen.dart';
+import 'walk_in_screen.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+/// Lista de pedidos de la tienda con búsqueda y filtro por estado.
+/// [statuses] limita la lista (p. ej. «Pedidos a proveedores») y [origin]
+/// muestra solo los de la tienda o los pedidos en línea.
+class OrdersScreen extends StatefulWidget {
+  const OrdersScreen({super.key, required this.title, this.statuses, this.origin, this.initialFilter, this.showBack = false});
+  final String title;
+  final List<OrderStatus>? statuses;
+  final OrderOrigin? origin;
+  final OrderStatus? initialFilter;
+
+  /// Abierta desde el panel (con flecha de regreso) en lugar de como pestaña.
+  final bool showBack;
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<OrdersScreen> createState() => OrdersScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class OrdersScreenState extends State<OrdersScreen> {
   final _search = TextEditingController();
   Timer? _debounce;
-  OrderStatus? _filter;
+  late OrderStatus? _filter = widget.initialFilter;
   OrderList? _data;
   Object? _error;
   bool _loading = false;
@@ -41,16 +50,20 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  /// Recarga la lista (la pestaña la llama al volver a mostrarse).
+  Future<void> reload() => _load();
+
   Future<void> _load() async {
     final scope = AppScope.of(context);
-    if (!scope.settings.value.isConfigured) {
-      setState(() => _error = null);
-      return;
-    }
     final id = ++_requestId;
     setState(() => _loading = true);
     try {
-      final data = await scope.api.listOrders(q: _search.text, status: _filter);
+      final data = await scope.api.listOrders(
+        q: _search.text,
+        status: _filter,
+        statuses: _filter == null ? widget.statuses : null,
+        origin: widget.origin,
+      );
       if (!mounted || id != _requestId) return;
       setState(() {
         _data = data;
@@ -77,59 +90,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = AppScope.of(context).settings.value;
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 84,
-        titleSpacing: 20,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(settings.storeName, style: AppText.label(context, color: context.colors.green, size: 13)),
-            const SizedBox(height: 2),
-            Text('Pedidos de correas', style: AppText.display(context, size: 26)),
-          ],
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton.filledTonal(
-              tooltip: 'Ajustes',
-              style: IconButton.styleFrom(
-                backgroundColor: context.colors.card,
-                foregroundColor: context.colors.ink,
-                side: BorderSide(color: context.colors.line),
-              ),
-              icon: const Icon(Icons.tune),
-              onPressed: () => _open(const SettingsScreen()),
-            ),
-          ),
-        ],
+        automaticallyImplyLeading: widget.showBack,
+        titleSpacing: widget.showBack ? 0 : 20,
+        title: Text(widget.title, style: AppText.serif(context, size: 26)),
       ),
-      floatingActionButton: settings.isConfigured
-          ? FloatingActionButton.extended(
-              onPressed: () => _open(const NewOrderScreen()),
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva correa', style: TextStyle(fontWeight: FontWeight.w600)),
-            )
-          : null,
-      body: !settings.isConfigured
-          ? Center(
-              child: EmptyState(
-                icon: Icons.cloud_sync_outlined,
-                title: 'Conecta la app con la nube',
-                message:
-                    'Pega la dirección del servidor y la llave de este equipo. Las llaves se crean en el panel web, '
-                    'pestaña «Dispositivos».',
-                action: FilledButton.icon(
-                  onPressed: () => _open(const SettingsScreen()),
-                  icon: const Icon(Icons.tune),
-                  label: const Text('Abrir ajustes'),
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              color: context.colors.green,
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
+        onPressed: () => _open(const WalkInScreen()),
+        icon: const Icon(Icons.person_add_alt_1_outlined),
+        label: const Text('Cliente presencial'),
+      ),
+      body: RefreshIndicator(
+              color: context.colors.gold,
               onRefresh: _load,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -153,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(99),
-                            borderSide: BorderSide(color: context.colors.green, width: 2),
+                            borderSide: BorderSide(color: context.colors.gold, width: 2),
                           ),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                           prefixIcon: const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.search)),
@@ -214,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           title: _search.text.isNotEmpty || _filter != null ? 'Sin resultados' : 'Aún no hay pedidos',
                           message: _search.text.isNotEmpty || _filter != null
                               ? 'Ningún pedido coincide con la búsqueda.'
-                              : 'Registra la primera correa con el botón «Nueva correa».',
+                              : 'Aquí aparecerán los pedidos de la tienda y las solicitudes en línea.',
                         ),
                       ),
                     )
@@ -225,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         itemCount: _data!.orders.length,
                         itemBuilder: (_, i) => Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: _OrderTile(
+                          child: OrderTile(
                             order: _data!.orders[i],
                             onTap: () => _open(OrderDetailScreen(orderId: _data!.orders[i].id)),
                           ),
@@ -243,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Widget tile(String label, int? n, OrderStatus? st, IconData icon) {
       final active = _filter == st;
       final c = context.colors;
-      final fg = active ? c.onGreen : c.ink;
+      final fg = active ? c.onGold : c.ink;
       return Padding(
         padding: const EdgeInsets.only(right: 10),
         child: Semantics(
@@ -255,7 +229,7 @@ class _HomeScreenState extends State<HomeScreen> {
             duration: AppMotion.base(context),
             curve: Curves.easeOutCubic,
             width: 128,
-            decoration: AppDepth.card(context, color: active ? c.green : c.card),
+            decoration: AppDepth.card(context, color: active ? c.gold : c.card),
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
@@ -274,10 +248,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: active ? c.onGreen.withValues(alpha: 0.16) : c.greenSoft,
+                          color: active ? c.onGold.withValues(alpha: 0.16) : c.goldSoft,
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
-                        child: Icon(icon, size: 19, color: active ? c.onGreen : c.green),
+                        child: Icon(icon, size: 19, color: active ? c.onGold : c.gold),
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -289,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.label(context, color: active ? c.onGreen : c.muted),
+                        style: AppText.label(context, color: active ? c.onGold : c.muted),
                       ),
                     ],
                   ),
@@ -301,13 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    IconData iconOf(OrderStatus st) => switch (st) {
-      OrderStatus.confirmado => Icons.assignment_turned_in_outlined,
-      OrderStatus.enProceso => Icons.handyman_outlined,
-      OrderStatus.listo => Icons.check_circle_outline,
-      OrderStatus.entregado => Icons.inventory_2_outlined,
-      OrderStatus.cancelado => Icons.block_outlined,
-    };
+    IconData iconOf(OrderStatus st) => statusIcon(st);
 
     // Sin altura fija: toma la del contenido, que cambia según la fuente de
     // cada plataforma y el tamaño de letra del teléfono.
@@ -319,8 +287,8 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            tile('Todos', _data?.total, null, Icons.view_agenda_outlined),
-            for (final st in OrderStatus.values) tile(st.label, s?[st], st, iconOf(st)),
+            tile('Todos', widget.statuses == null ? _data?.total : widget.statuses!.fold<int>(0, (a, st) => a + (s?[st] ?? 0)), null, Icons.view_agenda_outlined),
+            for (final st in widget.statuses ?? OrderStatus.values) tile(st.label, s?[st], st, iconOf(st)),
           ],
         ),
       ),
@@ -328,8 +296,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _OrderTile extends StatelessWidget {
-  const _OrderTile({required this.order, required this.onTap});
+/// Ícono de cada estado (mosaicos y panel).
+IconData statusIcon(OrderStatus st) => switch (st) {
+  OrderStatus.recibida => Icons.mark_email_unread_outlined,
+  OrderStatus.confirmado => Icons.assignment_turned_in_outlined,
+  OrderStatus.enProceso => Icons.inventory_outlined,
+  OrderStatus.enCamino => Icons.local_shipping_outlined,
+  OrderStatus.listo => Icons.check_circle_outline,
+  OrderStatus.entregado => Icons.inventory_2_outlined,
+  OrderStatus.cancelado => Icons.block_outlined,
+};
+
+class OrderTile extends StatelessWidget {
+  const OrderTile({super.key, required this.order, required this.onTap});
   final StrapOrder order;
   final VoidCallback onTap;
 
@@ -337,12 +316,19 @@ class _OrderTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final ready = order.status == OrderStatus.listo;
+    final review = order.status == OrderStatus.recibida;
     final owes = (order.balance ?? 0) > 0 && order.status.isOpen;
     final eta = order.status.isOpen && order.estimatedDate != null ? Fmt.short(DateTime.tryParse(order.estimatedDate!)) : null;
     final radius = BorderRadius.circular(AppRadius.lg);
     return DecoratedBox(
-      // Lista para entregar: borde verde además del texto del estado.
-      decoration: AppDepth.card(context).copyWith(border: ready ? Border.all(color: c.green, width: 1.5) : AppDepth.edge(context)),
+      // Lista para entregar o por revisar: borde de color además del texto del estado.
+      decoration: AppDepth.card(context).copyWith(
+        border: ready
+            ? Border.all(color: c.success, width: 1.5)
+            : review
+            ? Border.all(color: c.info.withValues(alpha: 0.7), width: 1.5)
+            : AppDepth.edge(context),
+      ),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -371,7 +357,22 @@ class _OrderTile extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(order.customerName, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              order.customerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2),
+                            ),
+                          ),
+                          if (order.isOnline) ...[
+                            const SizedBox(width: 8),
+                            Icon(Icons.wifi, size: 15, color: c.gold, semanticLabel: 'Solicitud en línea'),
+                          ],
+                        ],
+                      ),
                       const SizedBox(height: 3),
                       Text(
                         '${order.watchLabel} · ${order.strapSummary}',

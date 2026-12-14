@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -10,12 +11,12 @@ class PaperColors {
   static const hint = Color(0xFF686D67);
 }
 
-/// Paleta de JapanImport en versión clara y oscura: verde de marca sobre
-/// superficies neutras, con tarjetas blancas que se separan del fondo.
+/// Paleta de JapanImport: negro y dorado, estilo relojería de lujo. La app
+/// usa solo modo oscuro.
 ///
-/// Contraste medido (WCAG): todo el texto ≥ 4.5:1 sobre `paper` y `card` en los
-/// dos modos; `control` (bordes de campos, casillas y botones) ≥ 3:1.
-/// `line` y `lineStrong` son solo filetes decorativos: nunca para texto.
+/// Contraste medido (WCAG, test/palette_contrast_test.dart): todo el texto
+/// ≥ 4.5:1 sobre `paper` y `card`; `control` (bordes de campos y botones)
+/// ≥ 3:1. `line` y `lineStrong` son solo filetes decorativos: nunca para texto.
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette({
@@ -23,9 +24,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.surface,
     required this.card,
     required this.ink,
-    required this.green,
-    required this.onGreen,
-    required this.greenSoft,
+    required this.gold,
+    required this.goldBright,
+    required this.onGold,
+    required this.goldSoft,
     required this.muted,
     required this.hint,
     required this.mutedBg,
@@ -36,6 +38,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.errorSoft,
     required this.warning,
     required this.info,
+    required this.success,
+    required this.violet,
     required this.inverse,
     required this.onInverse,
     required this.inverseAccent,
@@ -51,10 +55,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Texto principal.
   final Color ink;
 
-  /// Acento de marca: botones principales, selección, estado «listo».
-  final Color green;
-  final Color onGreen;
-  final Color greenSoft;
+  /// Acento de marca: botones principales, selección, cifras destacadas.
+  final Color gold;
+
+  /// Extremo claro del degradado dorado de los botones.
+  final Color goldBright;
+  final Color onGold;
+  final Color goldSoft;
   final Color muted;
   final Color hint;
   final Color mutedBg;
@@ -66,92 +73,53 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color warning;
   final Color info;
 
+  /// Estados «lista» y «entregado».
+  final Color success;
+
+  /// Estado «en camino».
+  final Color violet;
+
   /// Avisos flotantes (snackbars): contraste invertido respecto al fondo.
   final Color inverse;
   final Color onInverse;
   final Color inverseAccent;
 
-  static const light = AppPalette(
-    paper: Color(0xFFF2F3F0),
-    surface: Color(0xFFFAFAF8),
-    card: Color(0xFFFFFFFF),
-    ink: Color(0xFF161A17),
-    green: Color(0xFF1F4D3A),
-    onGreen: Color(0xFFF4F6F2),
-    greenSoft: Color(0xFFE1ECE5),
-    muted: Color(0xFF5F655F),
-    hint: Color(0xFF686D67),
-    mutedBg: Color(0xFFEBEDE9),
-    line: Color(0xFFE1E3DE),
-    lineStrong: Color(0xFFC6C9C2),
-    control: Color(0xFF878B83),
-    error: Color(0xFFA3332B),
-    errorSoft: Color(0xFFF6E4E1),
-    warning: Color(0xFF8A5A12),
-    info: Color(0xFF35566B),
-    inverse: Color(0xFF161A17),
-    onInverse: Color(0xFFF4F6F2),
-    inverseAccent: Color(0xFF9BD3B5),
-  );
-
   static const dark = AppPalette(
-    paper: Color(0xFF0F1211),
-    surface: Color(0xFF171B19),
-    card: Color(0xFF1C211E),
-    ink: Color(0xFFE8ECE6),
-    green: Color(0xFF86C9A5),
-    onGreen: Color(0xFF0D1F16),
-    greenSoft: Color(0xFF1C3328),
-    muted: Color(0xFFA5ACA4),
-    hint: Color(0xFF949B93),
-    mutedBg: Color(0xFF252B27),
-    line: Color(0xFF2D3430),
-    lineStrong: Color(0xFF4F5850),
-    control: Color(0xFF6B746C),
-    error: Color(0xFFF2948A),
-    errorSoft: Color(0xFF3B201D),
-    warning: Color(0xFFE3B566),
-    info: Color(0xFF93B9D1),
-    inverse: Color(0xFFE8ECE6),
-    onInverse: Color(0xFF161A17),
-    inverseAccent: Color(0xFF1F4D3A),
+    paper: Color(0xFF0A0A0B),
+    surface: Color(0xFF111113),
+    card: Color(0xFF17171A),
+    ink: Color(0xFFF4EFE6),
+    gold: Color(0xFFD4AF6A),
+    goldBright: Color(0xFFEBD3A0),
+    onGold: Color(0xFF15110A),
+    goldSoft: Color(0xFF2B2417),
+    muted: Color(0xFFA9A398),
+    hint: Color(0xFF959086),
+    mutedBg: Color(0xFF222226),
+    line: Color(0xFF29292E),
+    lineStrong: Color(0xFF3E3E45),
+    control: Color(0xFF706B64),
+    error: Color(0xFFF2958B),
+    errorSoft: Color(0xFF3A1F1C),
+    warning: Color(0xFFF0A55E),
+    info: Color(0xFF8FB9EA),
+    success: Color(0xFF86CFA0),
+    violet: Color(0xFFBBA6F2),
+    inverse: Color(0xFFF4EFE6),
+    onInverse: Color(0xFF141414),
+    inverseAccent: Color(0xFF7A5718),
   );
 
   @override
   AppPalette copyWith() => this;
 
   @override
-  AppPalette lerp(AppPalette? other, double t) {
-    if (other == null) return this;
-    Color l(Color a, Color b) => Color.lerp(a, b, t)!;
-    return AppPalette(
-      paper: l(paper, other.paper),
-      surface: l(surface, other.surface),
-      card: l(card, other.card),
-      ink: l(ink, other.ink),
-      green: l(green, other.green),
-      onGreen: l(onGreen, other.onGreen),
-      greenSoft: l(greenSoft, other.greenSoft),
-      muted: l(muted, other.muted),
-      hint: l(hint, other.hint),
-      mutedBg: l(mutedBg, other.mutedBg),
-      line: l(line, other.line),
-      lineStrong: l(lineStrong, other.lineStrong),
-      control: l(control, other.control),
-      error: l(error, other.error),
-      errorSoft: l(errorSoft, other.errorSoft),
-      warning: l(warning, other.warning),
-      info: l(info, other.info),
-      inverse: l(inverse, other.inverse),
-      onInverse: l(onInverse, other.onInverse),
-      inverseAccent: l(inverseAccent, other.inverseAccent),
-    );
-  }
+  AppPalette lerp(AppPalette? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
 extension AppPaletteX on BuildContext {
-  /// Colores del modo actual (claro u oscuro).
-  AppPalette get colors => Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
+  /// Colores de la app.
+  AppPalette get colors => Theme.of(this).extension<AppPalette>() ?? AppPalette.dark;
 }
 
 /// Ritmo de espaciado 4/8 dp.
@@ -177,18 +145,14 @@ class AppRadius {
   static const xl = 26.0;
 }
 
-/// Profundidad: sombra suave en modo claro; en oscuro la sombra no se ve,
-/// así que la tarjeta se separa con un borde tenue.
+/// Profundidad: en fondo negro la sombra casi no se ve, así que la tarjeta
+/// se separa con un borde tenue y una sombra profunda muy suave.
 class AppDepth {
-  static List<BoxShadow> soft(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? const []
-      : const [
-          BoxShadow(color: Color(0x0D16261C), blurRadius: 2, offset: Offset(0, 1)),
-          BoxShadow(color: Color(0x1216261C), blurRadius: 24, spreadRadius: -6, offset: Offset(0, 10)),
-        ];
+  static List<BoxShadow> soft(BuildContext context) => const [
+    BoxShadow(color: Color(0x66000000), blurRadius: 24, spreadRadius: -8, offset: Offset(0, 12)),
+  ];
 
-  static Border? edge(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? Border.all(color: context.colors.line) : null;
+  static Border? edge(BuildContext context) => Border.all(color: context.colors.line);
 
   /// Decoración de tarjeta estándar.
   static BoxDecoration card(BuildContext context, {Color? color, double radius = AppRadius.lg}) => BoxDecoration(
@@ -196,6 +160,31 @@ class AppDepth {
     borderRadius: BorderRadius.circular(radius),
     boxShadow: soft(context),
     border: edge(context),
+  );
+
+  /// Tarjeta destacada: borde dorado fino y un brillo cálido arriba.
+  static BoxDecoration feature(BuildContext context, {double radius = AppRadius.lg}) {
+    final c = context.colors;
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: c.gold.withValues(alpha: 0.45)),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.alphaBlend(c.gold.withValues(alpha: 0.16), c.card), c.card],
+      ),
+      boxShadow: soft(context),
+    );
+  }
+}
+
+/// Degradado dorado de los botones principales y del logotipo.
+class AppGradients {
+  static LinearGradient gold(BuildContext context) => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [context.colors.goldBright, context.colors.gold, const Color(0xFFB08A45)],
+    stops: const [0, 0.55, 1],
   );
 }
 
@@ -238,6 +227,18 @@ class AppText {
 
   static TextStyle display(BuildContext context, {double size = 28, Color? color}) => _display(size, color ?? context.colors.ink);
 
+  /// Títulos grandes en serif (Playfair Display), como en una etiqueta de relojería.
+  static TextStyle serif(BuildContext context, {double size = 30, Color? color, FontWeight weight = FontWeight.w600}) =>
+      GoogleFonts.playfairDisplay(fontSize: size, fontWeight: weight, height: 1.15, color: color ?? context.colors.ink);
+
+  /// Marca en versalitas espaciadas («JAPANIMPORT»).
+  static TextStyle brand(BuildContext context, {double size = 13, Color? color}) => GoogleFonts.plusJakartaSans(
+    fontSize: size,
+    fontWeight: FontWeight.w700,
+    letterSpacing: size * 0.32,
+    color: color ?? context.colors.gold,
+  );
+
   static TextStyle _display(double size, Color color) => GoogleFonts.plusJakartaSans(
     fontSize: size,
     fontWeight: FontWeight.w800,
@@ -247,8 +248,9 @@ class AppText {
   );
 }
 
-ThemeData buildAppTheme(Brightness brightness) {
-  final p = brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
+ThemeData buildAppTheme() {
+  const p = AppPalette.dark;
+  const brightness = Brightness.dark;
   final base = ThemeData(useMaterial3: true, brightness: brightness);
   final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(bodyColor: p.ink, displayColor: p.ink);
   const radius = BorderRadius.all(Radius.circular(AppRadius.md));
@@ -260,11 +262,11 @@ ThemeData buildAppTheme(Brightness brightness) {
 
   return base.copyWith(
     extensions: [p],
-    colorScheme: ColorScheme.fromSeed(seedColor: AppPalette.light.green, brightness: brightness).copyWith(
-      primary: p.green,
-      onPrimary: p.onGreen,
-      secondary: p.green,
-      onSecondary: p.onGreen,
+    colorScheme: ColorScheme.fromSeed(seedColor: p.gold, brightness: brightness).copyWith(
+      primary: p.gold,
+      onPrimary: p.onGold,
+      secondary: p.gold,
+      onSecondary: p.onGold,
       surface: p.surface,
       onSurface: p.ink,
       onSurfaceVariant: p.muted,
@@ -288,6 +290,11 @@ ThemeData buildAppTheme(Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
       titleTextStyle: AppText._display(20, p.ink),
     ),
     dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
@@ -297,7 +304,7 @@ ThemeData buildAppTheme(Brightness brightness) {
       isDense: false,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       labelStyle: TextStyle(color: p.muted),
-      floatingLabelStyle: TextStyle(color: p.green, fontWeight: FontWeight.w600),
+      floatingLabelStyle: TextStyle(color: p.gold, fontWeight: FontWeight.w600),
       hintStyle: TextStyle(color: p.hint),
       helperStyle: TextStyle(color: p.muted, fontSize: 13),
       errorStyle: TextStyle(color: p.error, fontSize: 13, fontWeight: FontWeight.w500),
@@ -309,14 +316,14 @@ ThemeData buildAppTheme(Brightness brightness) {
       helperMaxLines: 2,
       border: border(p.control),
       enabledBorder: border(p.control),
-      focusedBorder: border(p.green, 2),
+      focusedBorder: border(p.gold, 2),
       errorBorder: border(p.error),
       focusedErrorBorder: border(p.error, 2),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: p.green,
-        foregroundColor: p.onGreen,
+        backgroundColor: p.gold,
+        foregroundColor: p.onGold,
         disabledBackgroundColor: p.mutedBg,
         disabledForegroundColor: p.muted,
         minimumSize: const Size(64, 54),
@@ -337,7 +344,7 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: p.green,
+        foregroundColor: p.gold,
         textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
       ),
     ),
@@ -345,31 +352,31 @@ ThemeData buildAppTheme(Brightness brightness) {
       style: SegmentedButton.styleFrom(
         backgroundColor: p.card,
         foregroundColor: p.ink,
-        selectedBackgroundColor: p.green,
-        selectedForegroundColor: p.onGreen,
+        selectedBackgroundColor: p.gold,
+        selectedForegroundColor: p.onGold,
         side: BorderSide(color: p.control),
         shape: const RoundedRectangleBorder(borderRadius: radius),
       ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: p.card,
-      selectedColor: p.green,
+      selectedColor: p.gold,
       disabledColor: p.mutedBg,
       side: BorderSide(color: p.control),
       shape: const StadiumBorder(),
       labelStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: p.ink),
-      secondaryLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: p.onGreen, fontWeight: FontWeight.w600),
-      checkmarkColor: p.onGreen,
+      secondaryLabelStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: p.onGold, fontWeight: FontWeight.w600),
+      checkmarkColor: p.onGold,
       pressElevation: 0,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     ),
     // Área táctil mínima de 48 dp en chips, casillas e íconos.
     materialTapTargetSize: MaterialTapTargetSize.padded,
     iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: const Size(48, 48))),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: p.green, linearTrackColor: p.greenSoft),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: p.gold, linearTrackColor: p.goldSoft),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: p.green,
-      foregroundColor: p.onGreen,
+      backgroundColor: p.gold,
+      foregroundColor: p.onGold,
       elevation: 2,
       highlightElevation: 4,
       extendedTextStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 16),
@@ -407,14 +414,29 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
     datePickerTheme: DatePickerThemeData(backgroundColor: p.surface, surfaceTintColor: Colors.transparent),
     listTileTheme: ListTileThemeData(textColor: p.ink, iconColor: p.muted),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: p.surface,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: p.goldSoft,
+      height: 68,
+      elevation: 0,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => GoogleFonts.plusJakartaSans(
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: s.contains(WidgetState.selected) ? p.gold : p.muted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? p.gold : p.muted)),
+    ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.onGreen : p.control),
-      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.green : p.mutedBg),
-      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.green : p.control),
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.onGold : p.control),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.gold : p.mutedBg),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.gold : p.control),
     ),
     checkboxTheme: CheckboxThemeData(
-      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.green : Colors.transparent),
-      checkColor: WidgetStatePropertyAll(p.onGreen),
+      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.gold : Colors.transparent),
+      checkColor: WidgetStatePropertyAll(p.onGold),
       side: BorderSide(color: p.control, width: 1.5),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(5))),
     ),

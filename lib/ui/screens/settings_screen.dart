@@ -17,21 +17,19 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final AppSettings _initial = AppScope.of(context).settings.value;
   late final _server = TextEditingController(text: _initial.serverUrl);
-  late final _key = TextEditingController(text: _initial.apiKey);
   late final _store = TextEditingController(text: _initial.storeName);
   late final _address = TextEditingController(text: _initial.storeAddress);
   late final _phone = TextEditingController(text: _initial.storePhone);
   late final _email = TextEditingController(text: _initial.storeEmail);
   late final _cc = TextEditingController(text: _initial.countryCode);
   late final _terms = TextEditingController(text: _initial.terms);
-  bool _showKey = false;
   bool _testing = false;
   String? _testResult;
   bool? _testOk;
 
   @override
   void dispose() {
-    for (final c in [_server, _key, _store, _address, _phone, _email, _cc, _terms]) {
+    for (final c in [_server, _store, _address, _phone, _email, _cc, _terms]) {
       c.dispose();
     }
     super.dispose();
@@ -39,7 +37,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   AppSettings get _current => _initial.copyWith(
     serverUrl: _server.text,
-    apiKey: _key.text,
     storeName: _store.text.trim().isEmpty ? 'JapanImport' : _store.text.trim(),
     storeAddress: _address.text.trim(),
     storePhone: _phone.text.trim(),
@@ -67,7 +64,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final device = await scope.api.ping();
       setState(() {
         _testOk = true;
-        _testResult = 'Conectado como «$device».';
+        _testResult = 'Conectado como $device.';
       });
     } on ApiException catch (e) {
       setState(() {
@@ -83,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Ajustes', style: AppText.display(context, size: 22)),
+        title: Text('Ajustes de la tienda', style: AppText.serif(context, size: 22)),
         actions: [
           TextButton(onPressed: _save, child: const Text('Guardar')),
           const SizedBox(width: 8),
@@ -105,23 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Dirección del servidor',
                   hintText: 'https://tu-app.floot.app',
-                  helperText: 'Aparece en el panel web, pestaña «Dispositivos».',
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _key,
-                obscureText: !_showKey,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: 'Llave de este equipo',
-                  hintText: 'jik_…',
-                  suffixIcon: IconButton(
-                    tooltip: _showKey ? 'Ocultar llave' : 'Mostrar llave',
-                    icon: Icon(_showKey ? Icons.visibility_off : Icons.visibility),
-                    onPressed: () => setState(() => _showKey = !_showKey),
-                  ),
+                  helperText: 'Viene integrada en la app. Cámbiala solo si te lo indica el administrador.',
                 ),
               ),
               const SizedBox(height: 12),
@@ -139,7 +120,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(AppSpace.md - 4),
                     decoration: BoxDecoration(
-                      color: _testOk == true ? context.colors.greenSoft : context.colors.errorSoft,
+                      color: _testOk == true ? context.colors.goldSoft : context.colors.errorSoft,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Row(
@@ -148,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ExcludeSemantics(
                           child: Icon(
                             _testOk == true ? Icons.check_circle : Icons.error_outline,
-                            color: _testOk == true ? context.colors.green : context.colors.error,
+                            color: _testOk == true ? context.colors.gold : context.colors.error,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -156,7 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           child: Text(
                             _testResult!,
                             style: TextStyle(
-                              color: _testOk == true ? context.colors.green : context.colors.error,
+                              color: _testOk == true ? context.colors.gold : context.colors.error,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -186,7 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: TextField(
                       controller: _phone,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(labelText: 'Teléfono'),
+                      decoration: const InputDecoration(labelText: 'WhatsApp', hintText: '+52 55 1234 5678', helperText: 'Con lada; los clientes escriben aquí'),
                     ),
                   ),
                   const SizedBox(width: 12),

@@ -22,7 +22,7 @@ class PdfPreviewScreen extends StatelessWidget {
         canDebug: false,
         allowSharing: true,
         allowPrinting: true,
-        loadingWidget: CircularProgressIndicator(color: context.colors.green),
+        loadingWidget: CircularProgressIndicator(color: context.colors.gold),
         pdfPreviewPageDecoration: const BoxDecoration(
           color: Colors.white,
           boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4))],
