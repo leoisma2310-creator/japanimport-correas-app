@@ -118,9 +118,10 @@ flutter build apk --release            # Android → instalar directo
 ```
 
 Identificadores: iOS `com.japanimport.japanimportCorreas`, Android
-`com.japanimport.japanimport_correas`. Antes de subir a Google Play falta el ícono
-propio (`flutter_launcher_icons`) y firmar Android con tu keystore: hoy el APK
-de release usa la firma de depuración, válida para instalar a mano pero no para Play.
+`com.japanimport.japanimport_correas`. El ícono propio (reloj con correa) se genera con `python tool/make_icon.py` y
+`dart run flutter_launcher_icons` (ver comentario en `pubspec.yaml`). Antes de subir
+a Google Play falta firmar Android con tu keystore: hoy el APK de release usa la
+firma de depuración, válida para instalar a mano pero no para Play.
 
 ## iOS con Codemagic (sin Mac)
 
