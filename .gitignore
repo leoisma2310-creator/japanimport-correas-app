@@ -55,3 +55,6 @@ config/dev.json
 
 # Configuración local de herramientas
 .claude/
+
+# Respaldos de la base de datos (datos personales de clientes)
+backups/

@@ -221,6 +221,19 @@ caben máximo 3 apps instaladas así. Sirve para probar, no para la tienda.
 La primera subida tarda unos minutos más en aparecer en TestFlight mientras Apple
 la procesa. Cada compilación nueva llega como actualización.
 
+## Publicación y respaldos
+
+* El backend está **publicado como app interna** en Floot: el panel web solo lo abren
+  la dueña/el dueño y las personas invitadas (Floot → Publish → *Internal publish*).
+  Las rutas `/_api/app/*` y `/_api/public/receipt` son públicas a propósito
+  (`flootPublic`) y cada una valida su propia sesión o token.
+* `API_BASE_URL` debe ser la **dirección publicada**, no la `…sandbox.floot.app` de
+  desarrollo (esa cambia con cada edición del backend). Va en `config/dev.json` y en la
+  variable de Codemagic; no se escribe en el código.
+* **Respaldos:** exporta a Excel desde el panel con regularidad y guarda copias
+  completas de la base (JSON) en `backups/`, que no se sube a Git porque contiene
+  datos personales. Las firmas, fotos y PDF viven en el almacenamiento de Floot.
+
 ## Estructura
 
 ```
