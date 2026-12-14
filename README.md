@@ -223,16 +223,29 @@ la procesa. Cada compilación nueva llega como actualización.
 
 ## Publicación y respaldos
 
-* El backend está **publicado como app interna** en Floot: el panel web solo lo abren
-  la dueña/el dueño y las personas invitadas (Floot → Publish → *Internal publish*).
-  Las rutas `/_api/app/*` y `/_api/public/receipt` son públicas a propósito
-  (`flootPublic`) y cada una valida su propia sesión o token.
+* El backend está **publicado como app pública** en Floot. El **panel web** pide su
+  propio inicio de sesión con las cuentas de la app: administradores ven todo (pedidos,
+  Personal, Dispositivos); empleados solo pedidos; clientes no entran. Una cuenta con
+  contraseña temporal debe cambiarla primero en la app.
+* Floot rechaza las llamadas desde otras páginas web a una app **interna**
+  (`cross_site_request_refused`); por eso la versión web de la app necesita el backend
+  público. Las rutas `/_api/app/*` responden CORS (`flootPreflight`).
 * `API_BASE_URL` debe ser la **dirección publicada**, no la `…sandbox.floot.app` de
   desarrollo (esa cambia con cada edición del backend). Va en `config/dev.json` y en la
   variable de Codemagic; no se escribe en el código.
 * **Respaldos:** exporta a Excel desde el panel con regularidad y guarda copias
   completas de la base (JSON) en `backups/`, que no se sube a Git porque contiene
   datos personales. Las firmas, fotos y PDF viven en el almacenamiento de Floot.
+
+## Versión web (iPhone sin App Store)
+
+```
+flutter build web --release --dart-define-from-file=config/dev.json
+```
+
+Sube la carpeta `build/web` (o el zip) a un hosting estático: en **Netlify Drop**
+(app.netlify.com/drop) basta con arrastrarla. En el iPhone se abre en Safari →
+Compartir → *Agregar a pantalla de inicio*, y queda con su ícono como una app.
 
 ## Estructura
 

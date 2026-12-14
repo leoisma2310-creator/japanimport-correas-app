@@ -1,6 +1,6 @@
 {
-    "name": "japanimport_correas",
-    "short_name": "japanimport_correas",
+    "name": "JapanImport · Correas",
+    "short_name": "JapanImport",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0A0A0B",
@@ -31,5 +31,6 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "lang": "es-MX"
 }

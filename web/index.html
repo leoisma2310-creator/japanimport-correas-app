@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="es-MX">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -34,17 +34,36 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="japanimport_correas">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="JapanImport">
+  <meta name="theme-color" content="#0A0A0B">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>japanimport_correas</title>
+  <title>JapanImport · Correas</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0A0A0B; }
+    #carga { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 18px; font-family: -apple-system, system-ui, sans-serif; }
+    #carga img { width: 88px; height: 88px; border-radius: 22px; }
+    #carga span { color: #D4AF6A; font-size: 13px; letter-spacing: .35em; }
+    #carga i { width: 28px; height: 28px; border: 2px solid #2a2a2e; border-top-color: #D4AF6A;
+      border-radius: 50%; animation: g 0.9s linear infinite; }
+    @keyframes g { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <!-- Pantalla de carga mientras Flutter descarga la app (se quita al primer cuadro). -->
+  <div id="carga" aria-label="Cargando"><img src="icons/apple-touch-icon.png" alt=""><span>JAPANIMPORT</span><i></i></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var c = document.getElementById('carga'); if (c) c.remove();
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

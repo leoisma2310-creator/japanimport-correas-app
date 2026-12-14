@@ -58,3 +58,4 @@ config/dev.json
 
 # Respaldos de la base de datos (datos personales de clientes)
 backups/
+*.zip
